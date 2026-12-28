@@ -1,0 +1,45 @@
+---
+import '@fontsource/barlow/latin-400.css';import '@fontsource/barlow/latin-500.css';import '@fontsource/barlow/latin-600.css';import '@fontsource/barlow-condensed/latin-700.css';
+import '../styles/site.css';
+import f1 from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';import f2 from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
+import site from '../site.config.mjs';import {topics} from '../data/topics.mjs';
+const {title,desc,topic=null,image='/og/home.jpg',imageAlt='A see-through car with its engine showing',type='article',crumbs=[],ld=[],noindex=false,bodyClass=''}=Astro.props;
+const abs=p=>new URL(p,Astro.site).href,url=abs(Astro.url.pathname),full=title.includes(site.name)||title.length>52?title:`${title} | ${site.name}`;
+const org={'@type':'Organization','@id':abs('/#org'),name:site.name,url:abs('/'),logo:{'@type':'ImageObject',url:abs('/icon-512.png'),width:512,height:512}};
+const graph=[{'@type':'WebSite','@id':abs('/#site'),url:abs('/'),name:site.name,description:site.description,inLanguage:'en-GB',publisher:{'@id':org['@id']}},org,
+  ...(crumbs.length?[{'@type':'BreadcrumbList',itemListElement:[{name:'Home',url:'/'},...crumbs].map((c,i)=>({'@type':'ListItem',position:i+1,name:c.name,item:abs(c.url)}))}]:[]),...ld];
+---
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{full}</title>
+<meta name="description" content={desc}>
+{noindex?<meta name="robots" content="noindex">:<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">}
+{!noindex&&<link rel="canonical" href={url}>}
+<meta property="og:type" content={type}><meta property="og:site_name" content={site.name}><meta property="og:title" content={title}><meta property="og:description" content={desc}><meta property="og:url" content={url}><meta property="og:locale" content="en_GB">
+<meta property="og:image" content={abs(image)}><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content={imageAlt}><meta name="twitter:card" content="summary_large_image">
+{type==='article'&&<><meta property="article:published_time" content={site.published}><meta property="article:modified_time" content={site.updated}></>}
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href={f1} as="font" type="font/woff2" crossorigin><link rel="preload" href={f2} as="font" type="font/woff2" crossorigin>
+<slot name="head"/>
+<script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}/>
+</head>
+<body class={bodyClass}>
+<a class="skip" href="#text">Skip to the text</a>
+<header id="top">
+  <a id="brand" href="/" aria-current={Astro.url.pathname==='/'?'page':undefined}>{site.name}</a>
+  <nav id="topics" aria-label="Topics"><ul>{topics.map(t=><li><a href={t.url} aria-current={topic===t.id?(Astro.url.pathname===t.url?'page':'true'):undefined}>{t.nav}</a></li>)}</ul></nav>
+  <form id="search" role="search" action="/parts/"><label class="vh" for="q">Search parts and topics</label><input id="q" name="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false"><div id="hits" hidden></div><p id="hits-said" class="vh" role="status"></p></form>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="topics">Topics</button>
+</header>
+<slot/>
+<footer id="foot">
+  <nav aria-label="All pages"><ul>{topics.map(t=><li><a href={t.url}><b>{t.name}</b></a><ul>{t.sections.map(s=><li><a href={s.url}>{s.name}</a></li>)}</ul></li>)}</ul></nav>
+  <p class="legal"><a href="/parts/">All parts A to Z</a> <a href="/about/">About, sources and credits</a></p>
+  <p>The information here explains how cars work. It does not replace your car’s handbook or a trained mechanic. This site is not connected with any car maker, and names of cars are only used as examples.</p>
+</footer>
+<script>import '../scripts/shell.js'</script>
+</body>
+</html>

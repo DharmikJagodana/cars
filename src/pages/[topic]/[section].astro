@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';import Stage from '../../components/Stage.astro';import Sections from '../../components/Sections.astro';import Foot from '../../components/Foot.astro';import Crumbs from '../../components/Crumbs.astro';
+import {topics,parts} from '../../data/topics.mjs';import {figureFor,figureKey} from '../../data/figures.mjs';import site from '../../site.config.mjs';
+export function getStaticPaths(){return topics.flatMap(t=>t.sections.map(s=>({params:{topic:t.id,section:s.slug},props:{id:s.id,topicId:t.id}})))}
+const topic=topics.find(t=>t.id===Astro.props.topicId),section=topic.sections.find(s=>s.id===Astro.props.id);
+const crumbs=[{name:topic.name,url:topic.url},{name:section.name,url:section.url}],abs=p=>new URL(p,Astro.site).href,url=abs(section.url),og=`/og/${topic.id}-${section.slug}.jpg`;
+const same=['types','engine-types','car-types','roofs','gearboxes','hybrids'].includes(section.id),heading=same||section.drawings?`${section.name}, one by one`:'The parts';
+const ld=[{'@type':'Article','@id':url+'#article',headline:section.title,description:section.desc,url,mainEntityOfPage:url,image:abs(og),inLanguage:'en-GB',datePublished:site.published,dateModified:site.updated,isPartOf:{'@id':abs('/#site')},publisher:{'@id':abs('/#org')},author:site.author?{'@type':'Person',name:site.author}:{'@id':abs('/#org')},about:{'@id':url+'#terms'}},
+  {'@type':'DefinedTermSet','@id':url+'#terms',name:section.name,url,hasDefinedTerm:section.parts.map(p=>({'@type':'DefinedTerm',name:p.name,description:p.does,url:abs(p.url)}))}];
+const also=(section.also||[]).map(i=>parts.get(i));
+const link=l=>l.section===section?'#'+l.id:l.url;
+---
+<Base title={section.title} desc={section.desc} topic={topic.id} image={og} imageAlt={`${section.name}: ${section.title}`} crumbs={crumbs} ld={ld}>
+<div class={section.drawings?'page drawn':'page'}>
+  <Sections topic={topic} current={section.id}/>
+  <main>
+    {!section.drawings&&<Stage topic={topic} section={section} alt={`${section.title}. The parts described on this page, shown in a see-through ${topic.id==='engine'?'engine':'car'}.`}/>}
+    <article id="text" tabindex="-1">
+      <Crumbs items={crumbs}/>
+      <h1>{section.title}</h1>
+      <p class="lead">{section.text}</p>
+      <h2>{section.drawings||same?'How to tell them apart':'Step by step'}</h2>
+      <ol class="steps">{section.steps.map(s=><li><span>{s}</span></li>)}</ol>
+      {section.safety&&<aside class="safety" aria-labelledby="safe"><h2 id="safe">Stay safe</h2><p>{section.safety}</p></aside>}
+      <h2 id="parts">{heading}</h2>
+      {section.drawings&&<p class="key">{figureKey[section.id]}</p>}
+      <div class="parts">{section.parts.map(p=><section class="part" id={p.id} aria-labelledby={'t-'+p.id}>
+        {section.drawings&&<div class="fig" set:html={figureFor(section.id,p)}/>}
+        <div><h3 id={'t-'+p.id}>{p.name}</h3><p class="does">{p.does}</p><p>{p.more}</p>
+        {p.example&&<p class="eg">{/^(Cars|Petrol|Diesel|Some)/.test(p.example)&&topic.id==='engine'&&section.id!=='engine-types'?'Found in':'Example'}: {p.example}</p>}
+        <p class="links"><span>See also</span> {p.links.map((l,i)=><i><a href={link(parts.get(l))}>{parts.get(l).name}</a>{i<p.links.length-1&&','}</i>)}</p>
+        {!section.drawings&&<button type="button" class="show" data-show={p.id} aria-pressed="false" aria-label={`Show in 3D: ${p.name}`} hidden>Show in 3D</button>}</div>
+      </section>)}</div>
+      {also.length>0&&<><h2>Also at work here</h2><ul class="also">{also.map(p=><li><a href={p.url}>{p.name}</a><span>{p.does}</span></li>)}</ul></>}
+      <Foot section={section}/>
+    </article>
+  </main>
+</div>
+</Base>

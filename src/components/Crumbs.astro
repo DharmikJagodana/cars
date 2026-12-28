@@ -1,0 +1,4 @@
+---
+const {items}=Astro.props;
+---
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{items.map((c,i)=><li>{i<items.length-1?<a href={c.url}>{c.name}</a>:<span aria-current="page">{c.name}</span>}</li>)}</ol></nav>

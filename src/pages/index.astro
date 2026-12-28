@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';import {topics,parts} from '../data/topics.mjs';import site from '../site.config.mjs';
+const rest=topics.slice(1),engine=topics[0],abs=p=>new URL(p,Astro.site).href;
+const faq=[['What are the main parts of a car?',`A car has nine main groups of parts: the <a href="/engine/">engine</a> or <a href="/electric-cars/">electric motor</a>, the <a href="/drivetrain/">gearbox and drive shafts</a>, the <a href="/suspension/">suspension and steering</a>, the <a href="/wheels-and-brakes/">wheels, tyres and brakes</a>, the <a href="/body/">body</a>, the <a href="/doors/">doors</a>, the <a href="/lights/">lights</a>, the <a href="/interior/">cabin and its safety systems</a>, and the electrical system that ties them together.`],
+['How many parts does a car have?',`Around 30,000 is a common estimate for a petrol car, counting every screw. This site explains the ${parts.size} parts and types that matter most for understanding a car.`],
+['How does a car move?',`An engine burns fuel, or a motor uses electricity, to turn a shaft. The gearbox changes that spin into the right mix of speed and force. Shafts carry it to the wheels, and the tyres push against the road.`]];
+const ld=[{'@type':'CollectionPage','@id':abs('/#page'),name:site.tagline,url:abs('/'),description:site.description,dateModified:site.updated,isPartOf:{'@id':abs('/#site')},hasPart:topics.map(t=>({'@type':'CollectionPage',name:t.title,url:abs(t.url)}))}];
+---
+<Base title={`${site.name}: every part explained in 3D`} desc={site.description} type="website" ld={ld} bodyClass="home">
+<main id="text" tabindex="-1">
+  <section class="hero" aria-label="See-through car">
+    <div class="car" id="car"><picture><source media="(max-width: 700px)" srcset="/img/hero-small.webp" width="780" height="1240"><img id="hero-still" src="/img/hero.webp" alt="A car painted white at the front and see-through at the back, with its V12 engine showing" width="1600" height="900" fetchpriority="high"></picture>
+      <svg aria-hidden="true"><line/><circle r="5"/></svg><a class="tag" href="/engine/" hidden>Engine<small>Open it up</small></a><p class="wait" role="status"></p></div>
+    <div class="say"><h1>Look inside a car and see how it works</h1><p>Turn the car, slide the paint away, and open any part to read what it does.</p></div>
+    <div class="slide"><button class="start" type="button" hidden>Turn it in 3D</button><label for="clear" hidden>Painted</label><input id="clear" type="range" min="0" max="100" value="50" aria-label="How much of the car is see-through" hidden><span hidden>See-through</span><button class="run" type="button" hidden>Stop engine</button></div>
+  </section>
+  <section class="open" aria-labelledby="eng">
+    <a class="pic" href="/engine/" tabindex="-1" aria-hidden="true"><img src="/img/engine.webp" alt="" width="1500" height="1100" loading="lazy" decoding="async"></a>
+    <div><h2 id="eng">Start with the engine</h2><p>Run a V12, follow the fuel, air, oil and electricity through it, and read what each part does.</p>
+    <a class="go" href="/engine/">Open the engine</a>
+    <ul>{engine.sections.map(s=><li><a href={s.url}>{s.name}</a></li>)}</ul></div>
+  </section>
+  <section class="rest" aria-labelledby="rest"><h2 id="rest">The rest of the car</h2>
+    <ul>{rest.map(t=><li><a href={t.url}><img src={`/img/${({'wheels-and-brakes':'wheels'})[t.id]||t.id}.webp`} alt="" width="720" height="360" loading="lazy" decoding="async"><h3>{t.name}</h3></a><p>{t.intro.split(/(?<=\.) /)[0]}</p><ul>{t.sections.map(s=><li><a href={s.url}>{s.name}</a></li>)}</ul></li>)}</ul>
+  </section>
+  <section class="ask" aria-labelledby="ask"><h2 id="ask">The short answers</h2><div>{faq.map(([q,a])=><section><h3>{q}</h3><p set:html={a}/></section>)}</div>
+  <p><a class="go" href="/parts/">See all parts A to Z</a></p></section>
+</main>
+<script>import '../scripts/home.js'</script>
+</Base>

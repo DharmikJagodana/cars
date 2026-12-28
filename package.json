@@ -1,0 +1,31 @@
+{
+  "name": "how-a-car-works",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "images": "node tools/images.mjs",
+    "test": "node tools/test.mjs",
+    "lighthouse": "node tools/lighthouse.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource/barlow": "6.0.1",
+    "@fontsource/barlow-condensed": "6.0.1",
+    "astro": "7.5.3",
+    "polygon-clipping": "0.15.7",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}

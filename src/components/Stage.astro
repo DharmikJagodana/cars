@@ -1,0 +1,24 @@
+---
+// The 3D stage: a still picture first, then the live model. Without 3D the picture stays and the text still works.
+import drawn from '../data/drawn.json';import {parts} from '../data/topics.mjs';
+const {topic,section=null,alt}=Astro.props;const id=section?`${topic.id}-${section.slug}`:topic.id;
+const list=section?section.parts:[],ids=section?[...list.map(p=>p.id),...(section.also||[])]:topic.sections.flatMap(s=>s.parts.map(p=>p.id));
+const data={topic:topic.id,section:section?.id||'',keys:section?.key||[],ids,names:Object.fromEntries(ids.map(i=>[i,parts.get(i).name])),urls:Object.fromEntries((section?section.also||[]:ids).map(i=>[i,parts.get(i).url])),drawn:drawn[id]||[]};
+---
+<figure class="stage" id="stage" data-stage={JSON.stringify(data)} aria-label={`3D model: ${section?.name||topic.name}`}>
+  <div class="view" id="view">
+    <picture id="still"><source media="(prefers-color-scheme: dark)" srcset={`/img/stage/${id}-dark.webp`}><img src={`/img/stage/${id}.webp`} alt={alt} width="1200" height="900" fetchpriority="high" decoding="async"></picture>
+    <div id="strokes" class="strokes" hidden></div>
+    <div id="tags" class="tags"></div>
+    <button id="start" class="start" type="button" hidden>Turn it in 3D</button>
+    <p id="wait" class="wait" role="status"></p>
+  </div>
+  <div id="bar" class="bar" hidden>
+    <button id="play" type="button">Pause</button>
+    <label id="dial"><span id="dial-name"></span><input id="range" type="range"><output id="dial-out" for="range"></output></label>
+    {topic.id==='engine'&&!section&&<button id="xray" type="button" aria-pressed="false">See inside</button>}
+    <span class="zoom"><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zin" type="button" aria-label="Zoom in">+</button></span>
+    <button id="reset" type="button">Reset view</button>
+  </div>
+</figure>
+<script>import '../scripts/stage-page.js'</script>

@@ -1,0 +1,3 @@
+// A plain list of pages for tools that look for one. Google says it makes no difference to Search.
+import {topics,parts} from '../data/topics.mjs';import cfg from '../site.config.mjs';
+export const GET=({site})=>new Response(`# ${cfg.name}\n\n> ${cfg.description}\n\n${topics.map(t=>`## ${t.name}\n\n- [${t.title}](${new URL(t.url,site)}): ${t.desc}\n${t.sections.map(s=>`- [${s.title}](${new URL(s.url,site)}): ${s.desc}`).join('\n')}`).join('\n\n')}\n\n## More\n\n- [Car parts A to Z](${new URL('/parts/',site)}): ${parts.size} parts and types with a one-line meaning\n- [Sources and credits](${new URL('/about/',site)})\n`,{headers:{'content-type':'text/plain; charset=utf-8'}});

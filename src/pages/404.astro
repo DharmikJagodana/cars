@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro';import {topics} from '../data/topics.mjs';
+---
+<Base title="Page not found" desc="This page does not exist." noindex={true} type="website">
+<main id="text" class="plain" tabindex="-1"><h1>This page has fallen off</h1><p class="lead">The address may be old or mistyped. Search at the top, or pick a topic.</p>
+<ul class="chapters">{topics.map(t=><li><h2><a href={t.url}>{t.name}</a></h2></li>)}</ul></main></Base>

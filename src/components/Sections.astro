@@ -1,0 +1,8 @@
+---
+// The list of pages in one topic. A side column on wide screens, a sideways list on narrower ones.
+const {topic,current=null}=Astro.props;
+---
+<nav class="sections" aria-label={`Pages in ${topic.name}`}>
+  <ul><li class="home"><a href={topic.url} aria-current={current?undefined:'page'}>{topic.id==='engine'?'The whole engine':topic.name}</a></li>
+  {topic.sections.map(s=><li><a href={s.url} aria-current={current===s.id?'page':undefined}>{s.name}</a></li>)}</ul>
+</nav>

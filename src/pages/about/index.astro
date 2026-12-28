@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';import Crumbs from '../../components/Crumbs.astro';import {sources} from '../../data/sources.mjs';import site from '../../site.config.mjs';
+const crumbs=[{name:'About',url:'/about/'}],title='About this site, its sources and credits',desc='How the text on this site is written and checked, where its facts come from, who made the 3D models, and how the site treats your data.';
+const ld=[{'@type':'AboutPage',name:title,description:desc,url:new URL('/about/',Astro.site).href,dateModified:site.updated}];
+---
+<Base title={title} desc={desc} crumbs={crumbs} ld={ld}>
+<main id="text" class="plain" tabindex="-1"><Crumbs items={crumbs}/><h1>About this site</h1>
+<p class="lead">{site.name} explains every important part of a car in plain words, next to a 3D model you can turn and open.</p>
+{site.author&&<p>It is made by {site.author}.</p>}
+<h2>How the text is checked</h2>
+<p>Safety advice, laws and figures are checked against official or specialist sources, which are listed at the end of each page. Other explanations are common engineering knowledge, put as simply as possible. The text was written with the help of an AI model.</p>
+<p>Cars differ. When this site and your car’s handbook disagree, follow the handbook.</p>
+<h2>What the 3D models are</h2>
+<p>The models are simplified to show how things work. They are not repair drawings. The engine is based on the Ferrari 250 V12, and its distances to the tank and mufflers are shortened. The gearbox, suspension, brakes, cabin and electric parts are typical designs placed inside one see-through car, so some sit closer together than they would in a real one. In this car the driver sits in the middle.</p>
+<h2>Credits</h2>
+<p>The car body is adapted from <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Colours, textures and logos were changed or removed, panels were cut apart, and all mechanical parts were added.</p>
+<p>The 3D views use <a href="https://threejs.org/">three.js</a>. The typeface is Barlow by Jeremy Tribby, under the SIL Open Font License. <a href="/licenses.txt">Read the licences</a>.</p>
+<p>This site is not connected with any car maker. Names of cars are used only as examples and belong to their owners.</p>
+<h2>Your data</h2>
+<p>This site sets no cookies, has no adverts and does not track you. The company that hosts it may keep short technical logs, as every web host does.</p>
+<h2>Accessibility</h2>
+<p>Everything the 3D models show is also written in the text. The models work with a keyboard: arrow keys turn them, and plus and minus zoom. Movement stays off if your device is set to reduce motion, and every moving model has a pause button.</p>
+<h2>All sources</h2>
+<ul class="srcs">{Object.values(sources).map(([t,p,u])=><li><a href={u}>{t}</a>, {p}</li>)}</ul>
+</main></Base>

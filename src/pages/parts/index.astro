@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';import Crumbs from '../../components/Crumbs.astro';import {parts} from '../../data/topics.mjs';import site from '../../site.config.mjs';
+const all=[...parts.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})),groups=new Map();for(const p of all){const k=/^[a-z]/i.test(p.name)?p.name[0].toUpperCase():'0–9';(groups.get(k)||groups.set(k,[]).get(k)).push(p)}
+const crumbs=[{name:'All parts',url:'/parts/'}],title='Car parts A to Z',desc=`Look up ${all.length} car parts and types, from ABS unit to wiper blades. Each has a one-line meaning and a link to see it at work.`,abs=p=>new URL(p,Astro.site).href;
+const ld=[{'@type':'CollectionPage',name:title,description:desc,url:abs('/parts/'),dateModified:site.updated,isPartOf:{'@id':abs('/#site')}}];
+---
+<Base title={title} desc={desc} crumbs={crumbs} ld={ld} type="website">
+<main id="text" class="index" tabindex="-1"><Crumbs items={crumbs}/><h1>{title}</h1><p class="lead">{all.length} parts and types, each with a one-line meaning.</p>
+<div class="filter" id="filter" hidden><label for="f">Filter the list</label><input id="f" type="search" autocomplete="off" spellcheck="false"><p id="n" role="status"></p></div>
+<nav class="letters" aria-label="Letters"><ul>{[...groups.keys()].map(k=><li><a href={'#l-'+k}>{k}</a></li>)}</ul></nav>
+{[...groups].map(([k,ps])=><section class="letter" aria-labelledby={'l-'+k}><h2 id={'l-'+k}>{k}</h2><ul>{ps.map(p=><li data-k={(p.name+' '+p.does).toLowerCase()}><a href={p.url}>{p.name}</a><span>{p.does}</span><small>{p.topic.name}</small></li>)}</ul></section>)}
+</main>
+<script>
+const f=document.getElementById('f'),n=document.getElementById('n'),li=[...document.querySelectorAll('.letter li')],secs=[...document.querySelectorAll('.letter')],letters=document.querySelector('.letters');
+document.getElementById('filter').hidden=false;
+const run=()=>{const w=f.value.toLowerCase().split(/\s+/).filter(Boolean);let c=0;for(const e of li){const on=w.every(x=>e.dataset.k.includes(x));e.hidden=!on;c+=on}for(const s of secs)s.hidden=!s.querySelector('li:not([hidden])');letters.hidden=w.length>0;n.textContent=w.length?c?`${c} found`:'Nothing found. Try a shorter or simpler word.':''};
+f.value=new URLSearchParams(location.search).get('q')||'';run();f.addEventListener('input',run);
+</script>
+</Base>

@@ -1,0 +1,2 @@
+import cfg from '../site.config.mjs';
+export const GET=()=>new Response(JSON.stringify({name:cfg.name,short_name:cfg.name,description:cfg.description,start_url:'/',display:'minimal-ui',background_color:'#ffffff',theme_color:'#c4161c',icons:[{src:'/icon-192.png',sizes:'192x192',type:'image/png'},{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]}),{headers:{'content-type':'application/manifest+json'}});

@@ -1,0 +1,11 @@
+---
+// Questions, sources and the way onward, at the end of every section page.
+import {sources} from '../data/sources.mjs';import {topics} from '../data/topics.mjs';import site from '../site.config.mjs';
+const {section}=Astro.props,all=topics.flatMap(t=>t.sections),i=all.indexOf(section),prev=all[i-1],next=all[i+1];
+const date=new Date(site.updated+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+---
+<section class="faq" aria-labelledby="questions"><h2 id="questions">Common questions</h2>{section.faq.map(([q,a])=><><h3>{q}</h3><p>{a}</p></>)}</section>
+<section class="sources" aria-labelledby="sources"><h2 id="sources">Sources</h2><p>Figures and safety advice on this page were checked against these. Other explanations are general knowledge.</p>
+<ul>{section.sources.map(k=><li><a href={sources[k][2]}>{sources[k][0]}</a>, {sources[k][1]}</li>)}</ul>
+<p>Last updated <time datetime={site.updated}>{date}</time>. <a href="/about/">How we check the text</a></p></section>
+<nav class="step" aria-label="Previous and next page">{prev&&<a href={prev.url} rel="prev"><span>Previous</span>{prev.name}</a>}{next&&<a class="next" href={next.url} rel="next"><span>Next</span>{next.name}</a>}</nav>
