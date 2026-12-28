@@ -4,7 +4,7 @@ const crumbs=[{name:'About',url:'/about/'}],title='About this site, its sources 
 const ld=[{'@type':'AboutPage',name:title,description:desc,url:new URL('/about/',Astro.site).href,dateModified:site.updated}];
 ---
 <Base title={title} desc={desc} crumbs={crumbs} ld={ld}>
-<main id="text" class="plain" tabindex="-1"><Crumbs items={crumbs}/><h1>About this site</h1>
+<main id="text" class="plain" tabindex="-1"><Crumbs url="/" name="Home"/><h1>About this site</h1>
 <p class="lead">{site.name} explains every important part of a car in plain words, next to a 3D model you can turn and open.</p>
 {site.author&&<p>It is made by {site.author}.</p>}
 <h2>How the text is checked</h2>

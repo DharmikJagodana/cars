@@ -63,7 +63,7 @@ sections:[
  ['hv-cables','Orange high-voltage cables','Carry hundreds of volts between the large parts.','They are shielded and kept apart from the metal body, so touching the car is safe.',['hv-junction','inverter','contactors']],
  ['hv-junction','High-voltage junction box','Shares the battery’s power between the parts.','It holds large fuses made for direct current.',['hv-cables','battery-pack']],
  ['dc-dc','DC-DC converter','Turns high voltage into about 14 volts.','It does the job an alternator does in an engine car.',['low-voltage-battery','alternator']],
- ['low-voltage-battery','12-volt battery','Runs lights, locks and computers.','If it is flat, the car will not wake, even with a full main battery. It is a common reason for a breakdown.',['dc-dc','contactors','battery']],
+ ['low-voltage-battery','Small 12-volt battery','Runs lights, locks and computers.','If it is flat, the car will not wake, even with a full main battery. It is a common reason for a breakdown.',['dc-dc','contactors','battery']],
  ['interlock','Interlock loop','A thin wire that runs through every orange plug.','Unplug one and the loop breaks, so the car shuts off the high voltage.',['hv-cables','contactors']],
  ['service-disconnect','Service disconnect','Splits the high-voltage circuit for safe work.','It is for trained technicians and rescue teams.',['contactors','battery-pack']],
  ['insulation-monitor','Insulation monitor','Checks that no current leaks to the body.','If it finds a leak, it warns you and may stop the car from starting.',['hv-cables','battery-computer']],

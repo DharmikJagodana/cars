@@ -1,11 +1,11 @@
 ---
-// Questions, sources and the way onward, at the end of every section page.
+// Closed by default: how it works, questions and sources. Then one way onward.
 import {sources} from '../data/sources.mjs';import {topics} from '../data/topics.mjs';import site from '../site.config.mjs';
-const {section}=Astro.props,all=topics.flatMap(t=>t.sections),i=all.indexOf(section),prev=all[i-1],next=all[i+1];
+const {section}=Astro.props,all=topics.flatMap(t=>t.sections),next=all[(all.indexOf(section)+1)%all.length];
 const date=new Date(site.updated+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 ---
-<section class="faq" aria-labelledby="questions"><h2 id="questions">Common questions</h2>{section.faq.map(([q,a])=><><h3>{q}</h3><p>{a}</p></>)}</section>
-<section class="sources" aria-labelledby="sources"><h2 id="sources">Sources</h2><p>Figures and safety advice on this page were checked against these. Other explanations are general knowledge.</p>
-<ul>{section.sources.map(k=><li><a href={sources[k][2]}>{sources[k][0]}</a>, {sources[k][1]}</li>)}</ul>
-<p>Last updated <time datetime={site.updated}>{date}</time>. <a href="/about/">How we check the text</a></p></section>
-<nav class="step" aria-label="Previous and next page">{prev&&<a href={prev.url} rel="prev"><span>Previous</span>{prev.name}</a>}{next&&<a class="next" href={next.url} rel="next"><span>Next</span>{next.name}</a>}</nav>
+<section class="learn" aria-labelledby="learn"><h2 id="learn">Learn more</h2>
+<details><summary><h3>{section.drawings||section.id==='types'?'How to tell them apart':'How it works'}</h3></summary><div><p>{section.text}</p><ol class="steps">{section.steps.map(s=><li><span>{s}</span></li>)}</ol></div></details>
+<details><summary><h3>Common questions</h3></summary><div class="faq">{section.faq.map(([q,a])=><><h4>{q}</h4><p>{a}</p></>)}</div></details>
+<details><summary><h3>Sources</h3></summary><div><p>Figures and safety advice on this page were checked against these. Other explanations are general knowledge.</p><ul>{section.sources.map(k=><li><a href={sources[k][2]}>{sources[k][0]}</a>, {sources[k][1]}</li>)}</ul><p>Last updated <time datetime={site.updated}>{date}</time>. <a href="/about/">How we check the text</a></p></div></details></section>
+<nav class="next" aria-label="Next page"><a href={next.url} rel="next"><span>Next</span>{next.name}</a></nav>

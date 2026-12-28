@@ -47,8 +47,8 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
     const m=new THREE.InstancedMesh(dotG,new THREE.MeshBasicMaterial({color:two?'#fff':FLOW[f.color],toneMapped:false}),n);m.frustumCulled=false;m.visible=false;scene.add(m);
     const pts=f.c.getSpacedPoints(Math.max(60,Math.round(len/12)));const a=two&&new THREE.Color(FLOW[f.color][0]),b=two&&new THREE.Color(FLOW[f.color][1]);if(two)for(let i=0;i<n;i++)m.setColorAt(i,a);return{...f,m,n,len,pts,a,b}});
   const O=new THREE.Object3D(),C=new THREE.Color();
-  function runDots(t){for(const d of dots){if(!d.m.visible)continue;const off=(t*d.speed/d.len)%(1/d.n);
-      for(let i=0;i<d.n;i++){let u=i/d.n+off;const x=u*(d.pts.length-1),j=Math.min(d.pts.length-2,Math.floor(x));O.position.lerpVectors(d.pts[j],d.pts[j+1],x-j);O.scale.setScalar(d.r*Math.min(1,u*12,(1-u)*12)+.01);O.updateMatrix();d.m.setMatrixAt(i,O.matrix);if(d.a)d.m.setColorAt(i,C.copy(d.a).lerp(d.b,u))}
+  function runDots(t){const near=Math.min(1,cam.position.distanceTo(ctl.target)/size3*.75);for(const d of dots){if(!d.m.visible)continue;const off=(t*d.speed/d.len)%(1/d.n);
+      for(let i=0;i<d.n;i++){let u=i/d.n+off;const x=u*(d.pts.length-1),j=Math.min(d.pts.length-2,Math.floor(x));O.position.lerpVectors(d.pts[j],d.pts[j+1],x-j);O.scale.setScalar(d.r*near*Math.min(1,u*12,(1-u)*12)+.01);O.updateMatrix();d.m.setMatrixAt(i,O.matrix);if(d.a)d.m.setColorAt(i,C.copy(d.a).lerp(d.b,u))}
       d.m.instanceMatrix.needsUpdate=true;if(d.a)d.m.instanceColor.needsUpdate=true}}
 
   // ---------- which parts are solid ----------

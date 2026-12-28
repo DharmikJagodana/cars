@@ -29,7 +29,7 @@ export async function buildScene({scene}){
     flowOn:(d,st,pick)=>d.sys===mode(st)&&(!st.part||!!pick),flowTime:()=>flow,
     bounds(st,pick){if(mode(st)==='engine'&&!pick)return st.inside?[[-230,-110,-340],[230,430,360]]:[[-400,-120,-420],[400,460,680]]},
     angle:st=>ANGLE[mode(st)],
-    labels:st=>st.section?systems.find(s=>s.id===st.section).key:st.inside?['pistons','crankshaft','camshafts','timing-chain']:['valve-cover','intake-manifold','exhaust-manifold','radiator','battery','air-filter'],
+    labels:st=>st.inside&&!st.section?['pistons','crankshaft','camshafts','timing-chain']:st.keys,
     moves:()=>true,tick(dt,st){th+=st.value*6*dt;flow+=dt*(.35+st.value/45)},seek(t){th=t*180;flow=t},
     strokes:()=>['Intake','Compression','Power','Exhaust'],
     pose(t,st,pick){const md=mode(st);E.root.rotation.z=md==='cycle'?-30*K.RAD:0;E.root.updateMatrixWorld(true);

@@ -30,7 +30,7 @@ sections:[
   ['Is a coupé always a two-door car?','Traditionally yes. Some makers now call low-roofed four-door cars and even SUVs coupés because of their sloping roofs.'],
   ['What is the difference between a hatchback and a liftback?','Both have a rear door that includes the window. A liftback is longer and its rear slopes more gently, so it can look like a saloon.']],
  sources:['bodies']},
-{id:'structure',name:'Frame and crash structure',title:'The frame and how it protects you in a crash',desc:'How crumple zones, the safety cell, pillars, sills and crash rails work together, and how a unibody differs from a ladder frame.',
+{id:'structure',name:'Frame and crash protection',title:'The frame and how it protects you in a crash',desc:'How crumple zones, the safety cell, pillars, sills and crash rails work together, and how a unibody differs from a ladder frame.',
  text:'A car protects you by bending in the right places. The ends fold up and use the energy of the crash. The cabin between them is built to keep its shape.',
  key:['crash-rails','a-pillar','b-pillar','sills','bumper-beam'],
  steps:['The bumper beam spreads the hit across the front.','The rails behind it fold like a concertina and slow the car.','The stiff cabin keeps its shape while belts and airbags slow the people.'],

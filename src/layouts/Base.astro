@@ -30,15 +30,12 @@ const graph=[{'@type':'WebSite','@id':abs('/#site'),url:abs('/'),name:site.name,
 <a class="skip" href="#text">Skip to the text</a>
 <header id="top">
   <a id="brand" href="/" aria-current={Astro.url.pathname==='/'?'page':undefined}>{site.name}</a>
-  <nav id="topics" aria-label="Topics"><ul>{topics.map(t=><li><a href={t.url} aria-current={topic===t.id?(Astro.url.pathname===t.url?'page':'true'):undefined}>{t.nav}</a></li>)}</ul></nav>
-  <form id="search" role="search" action="/parts/"><label class="vh" for="q">Search parts and topics</label><input id="q" name="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false"><div id="hits" hidden></div><p id="hits-said" class="vh" role="status"></p></form>
-  <button id="menu" type="button" aria-expanded="false" aria-controls="topics">Topics</button>
+  <a id="menu" href="/#topic">Topics</a>
+  <nav id="topics" aria-label="Topics" hidden><ul>{topics.map(t=><li><a href={t.url} aria-current={topic===t.id?(Astro.url.pathname===t.url?'page':'true'):undefined}>{t.name}</a></li>)}</ul></nav>
+  <form id="search" role="search" action="/parts/"><label class="vh" for="q">Search for a part</label><input id="q" name="q" type="search" placeholder="Search parts" autocomplete="off" spellcheck="false"><div id="hits" hidden></div><p id="hits-said" class="vh" role="status"></p></form>
 </header>
 <slot/>
-<footer id="foot">
-  <nav aria-label="All pages"><ul>{topics.map(t=><li><a href={t.url}><b>{t.name}</b></a><ul>{t.sections.map(s=><li><a href={s.url}>{s.name}</a></li>)}</ul></li>)}</ul></nav>
-  <p class="legal"><a href="/parts/">All parts A to Z</a> <a href="/about/">About, sources and credits</a></p>
-  <p>The information here explains how cars work. It does not replace your car’s handbook or a trained mechanic. This site is not connected with any car maker, and names of cars are only used as examples.</p>
+<footer id="foot"><p><a href="/parts/">All parts A to Z</a> <a href="/about/">About and sources</a></p><p>This site does not replace your car’s handbook or a trained mechanic.</p>
 </footer>
 <script>import '../scripts/shell.js'</script>
 </body>

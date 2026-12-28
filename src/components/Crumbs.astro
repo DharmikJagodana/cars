@@ -1,4 +1,5 @@
 ---
-const {items}=Astro.props;
+// One clear way back. The full path is also in the page's structured data.
+const {url,name}=Astro.props;
 ---
-<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{items.map((c,i)=><li>{i<items.length-1?<a href={c.url}>{c.name}</a>:<span aria-current="page">{c.name}</span>}</li>)}</ol></nav>
+<nav class="back" aria-label="Back"><a href={url}><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>{name}</a></nav>
