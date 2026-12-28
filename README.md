@@ -15,8 +15,8 @@ npm run preview    # shows the finished site
 
 ## Put it online with Cloudflare
 
-1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create**, and connect this GitHub repository.
-2. Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`. The settings are already in `wrangler.jsonc`. If you choose Pages instead of Workers, set the output folder to `dist` and leave the deploy command empty.
+1. In the Cloudflare dashboard, open **Workers & Pages** and connect this GitHub repository.
+2. If the form asks for a **build output directory** (Pages), choose the preset **Astro**, set the build command to `npm run build` and the output directory to `dist`. If it asks for a **deploy command** instead (Workers), use `npm run build` and `npx wrangler deploy`. Leave the root directory empty. No environment variables are needed.
 3. When the first build is finished, open the project's domain settings and add `cars.dharmikjagodana.com`.
 4. In [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters), add the address and submit `https://cars.dharmikjagodana.com/sitemap-index.xml`.
 
