@@ -4,7 +4,7 @@ A static website that explains every important part of a car in plain words, nex
 
 ## Run it on your computer
 
-You need Node.js 22.12 or newer.
+You need Node.js 22.23.4 or newer.
 
 ```sh
 npm install
