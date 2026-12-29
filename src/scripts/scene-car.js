@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {loadCar,splitPiece,GHOST} from './car-model.js';
 import {makeKit} from './kit.js';
-const TOPICS={doors:()=>import('./parts-doors.js'),body:()=>import('./parts-body.js'),drivetrain:()=>import('./parts-drivetrain.js'),suspension:()=>import('./parts-suspension.js'),'wheels-and-brakes':()=>import('./parts-wheels.js'),lights:()=>import('./parts-lights.js'),interior:()=>import('./parts-interior.js'),'electric-cars':()=>import('./parts-electric.js')};
+const TOPICS={doors:()=>import('./parts-doors.js'),body:()=>import('./parts-body.js'),drivetrain:()=>import('./parts-drivetrain.js'),suspension:()=>import('./parts-suspension.js'),'wheels-and-brakes':()=>import('./parts-wheels.js'),lights:()=>import('./parts-lights.js'),'electric-cars':()=>import('./parts-electric.js')};
 export const buildScene=topic=>async({scene,onProgress})=>{
   const [{default:make},model]=await Promise.all([TOPICS[topic](),loadCar(onProgress)]),{car}=model;let {list}=model;scene.add(car);
   const root=new THREE.Group();scene.add(root);const kit=makeKit(root),pieces=(a,m)=>list.filter(e=>e.area===a&&(!m||e.mat===m));

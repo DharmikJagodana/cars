@@ -3,7 +3,7 @@
 import drawn from '../data/drawn.json';import {parts} from '../data/topics.mjs';
 const {topic,section=null,alt}=Astro.props;const id=section?`${topic.id}-${section.slug}`:topic.id;
 const list=section?section.parts:[],own=list.map(p=>p.id),ids=section?[...own,...(section.also||[])]:topic.sections.flatMap(s=>s.parts.map(p=>p.id));
-const data={topic:topic.id,own:section?own:ids,section:section?.id||'',keys:(section?.key||[]).filter(k=>own.includes(k)).slice(0,4),ids,pages:section?null:topic.sections.filter(s=>!s.drawings&&!['types','gearboxes'].includes(s.id)).map(s=>({n:s.name,u:s.url,k:s.key})),names:Object.fromEntries(ids.map(i=>[i,parts.get(i).name])),urls:Object.fromEntries((section?[]:ids).map(i=>[i,parts.get(i).url])),drawn:drawn[id]||[]};
+const data={topic:topic.id,own:section?own:ids,section:section?.id||'',alone:!!section?.alone,keys:(section?.key||[]).filter(k=>own.includes(k)).slice(0,4),ids,pages:section?null:topic.sections.filter(s=>!s.drawings&&!['types','gearboxes'].includes(s.id)).map(s=>({n:s.name,u:s.url,k:s.key})),names:Object.fromEntries(ids.map(i=>[i,parts.get(i).name])),urls:Object.fromEntries((section?[]:ids).map(i=>[i,parts.get(i).url])),drawn:drawn[id]||[]};
 ---
 <figure class="stage" id="stage" data-stage={JSON.stringify(data)} aria-label={`3D model: ${section?.name||topic.name}`}>
   <div class="view" id="view">

@@ -22,11 +22,34 @@
   "undertray",
   "wheel-arch-liners"
  ],
+ "body-car-types": [
+  "saloon",
+  "hatchback",
+  "liftback",
+  "estate",
+  "coupe",
+  "convertible",
+  "roadster",
+  "shooting-brake",
+  "crossover",
+  "suv",
+  "off-roader",
+  "pickup",
+  "mpv",
+  "van",
+  "city-car",
+  "microcar",
+  "limousine",
+  "supercar"
+ ],
  "body-panels-and-glass": [
   "bonnet",
   "clamshell",
   "front-wings",
   "bumpers",
+  "boot-lid",
+  "tailgate",
+  "split-tailgate",
   "windscreen",
   "side-glass",
   "rear-spoiler",
@@ -34,8 +57,21 @@
   "undertray",
   "wheel-arch-liners"
  ],
+ "body-roofs": [
+  "fixed-roof",
+  "sunroof",
+  "panoramic-roof",
+  "soft-top",
+  "folding-hardtop",
+  "hardtop",
+  "targa",
+  "t-top",
+  "canvas-roof",
+  "pop-up-roof"
+ ],
  "body-structure": [
   "unibody",
+  "ladder-frame",
   "bumper-beam",
   "crash-rails",
   "a-pillar",
@@ -107,13 +143,17 @@
  "doors-types": [
   "conventional",
   "rear-hinged",
+  "half-door",
   "sliding",
   "gullwing",
   "falcon",
   "scissor",
   "butterfly",
   "synchro-helix",
-  "swan"
+  "swan",
+  "canopy",
+  "front-opening",
+  "disappearing"
  ],
  "drivetrain": [
   "manual-gearbox",
@@ -142,16 +182,39 @@
   "shift-forks",
   "gear-lever",
   "output-shaft",
+  "planetary-gears",
   "gear-oil"
  ],
  "drivetrain-differential": [
   "final-drive",
   "differential",
   "spider-gears",
-  "side-gears"
+  "side-gears",
+  "limited-slip",
+  "locking-diff",
+  "torque-vectoring"
+ ],
+ "drivetrain-driven-wheels": [
+  "fwd",
+  "rwd",
+  "awd",
+  "four-by-four",
+  "front-engine",
+  "mid-engine",
+  "rear-engine",
+  "prop-shaft",
+  "drive-shafts",
+  "cv-joint",
+  "transfer-case"
  ],
  "drivetrain-gearboxes": [
-  "manual-gearbox"
+  "manual-gearbox",
+  "torque-converter",
+  "dual-clutch",
+  "cvt",
+  "automated-manual",
+  "single-speed",
+  "power-split"
  ],
  "electric-cars": [
   "battery-pack",
@@ -184,6 +247,8 @@
  "electric-cars-battery": [
   "battery-pack",
   "battery-modules",
+  "lfp-cells",
+  "nmc-cells",
   "battery-computer",
   "battery-cooling",
   "contactors",
@@ -206,6 +271,13 @@
   "service-disconnect",
   "insulation-monitor"
  ],
+ "electric-cars-hybrids": [
+  "mild-hybrid",
+  "full-hybrid",
+  "plug-in-hybrid",
+  "range-extender",
+  "fuel-cell"
+ ],
  "electric-cars-motor": [
   "drive-motor",
   "stator",
@@ -213,6 +285,7 @@
   "inverter",
   "reduction-gear",
   "permanent-magnet-motor",
+  "induction-motor",
   "drive-cooling"
  ],
  "engine": [
@@ -325,6 +398,11 @@
   "air-filter",
   "throttle-body",
   "intake-manifold",
+  "turbocharger",
+  "supercharger",
+  "intercooler",
+  "wastegate",
+  "blow-off",
   "maf-sensor",
   "iat-sensor",
   "map-sensor",
@@ -346,6 +424,7 @@
   "starter-solenoid",
   "alternator",
   "voltage-regulator",
+  "starter-generator",
   "accessory-belt",
   "flywheel"
  ],
@@ -364,6 +443,7 @@
   "knock-sensor",
   "fuel-pressure-sensor",
   "obd-port",
+  "can-bus",
   "oxygen-sensors",
   "knock-sensor",
   "ignition-coils",
@@ -380,7 +460,23 @@
   "radiator-hoses",
   "expansion-tank",
   "water-jacket",
+  "coolant",
+  "grille-shutters",
   "coolant-temp-sensor"
+ ],
+ "engine-engine-types": [
+  "inline-3",
+  "inline-4",
+  "inline-5",
+  "inline-6",
+  "v6",
+  "v8",
+  "v10",
+  "v12",
+  "w16",
+  "vr6",
+  "boxer",
+  "rotary"
  ],
  "engine-exhaust": [
   "exhaust-manifold",
@@ -394,9 +490,15 @@
   "muffler",
   "tailpipe",
   "exhaust-hangers",
+  "egr",
+  "gpf",
+  "dpf",
+  "scr",
+  "nox-sensor",
   "exhaust-valves"
  ],
  "engine-four-strokes": [
+  "combustion-chamber",
   "cylinder-liner",
   "pistons",
   "piston-rings",
@@ -424,11 +526,16 @@
   "fuel-pressure-regulator",
   "charcoal-canister",
   "purge-valve",
+  "hp-pump",
+  "water-separator",
+  "carburettor",
   "fuel-pressure-sensor"
  ],
  "engine-ignition": [
   "spark-plugs",
   "ignition-coils",
+  "glow-plugs",
+  "distributor",
   "ecu",
   "knock-sensor"
  ],
@@ -443,6 +550,9 @@
   "oil-filler-cap",
   "drain-plug",
   "pcv-valve",
+  "oil-relief",
+  "oil-cooler",
+  "oil-jets",
   "oil-pressure-sensor",
   "main-bearings",
   "camshafts"
@@ -459,6 +569,8 @@
   "flywheel",
   "flywheel-housing",
   "engine-mounts",
+  "crank-seals",
+  "balance-shafts",
   "cylinder-liner"
  ],
  "engine-timing-and-belts": [
@@ -481,7 +593,11 @@
   "valve-springs",
   "tappets",
   "camshafts",
-  "valve-cover"
+  "valve-cover",
+  "valve-guides",
+  "head-bolts",
+  "vvt",
+  "rockers"
  ],
  "interior": [
   "belt-webbing",
@@ -567,7 +683,8 @@
   "seat-cushion",
   "head-restraint",
   "isofix",
-  "child-seat"
+  "child-seat",
+  "bucket-seat"
  ],
  "lights": [
   "headlamp-unit",
@@ -605,8 +722,11 @@
   "low-beam",
   "high-beam",
   "drl",
+  "halogen",
+  "xenon",
   "led-headlight",
   "matrix-led",
+  "laser-headlight",
   "levelling"
  ],
  "lights-seeing-out": [
@@ -652,8 +772,7 @@
   "steering-column",
   "steering-rack",
   "tie-rod",
-  "steering-assist",
-  "alignment"
+  "steering-assist"
  ],
  "suspension-springs-and-dampers": [
   "coil-spring",
@@ -674,10 +793,20 @@
   "steering-rack",
   "tie-rod",
   "steering-assist",
-  "alignment"
+  "alignment",
+  "rear-steer",
+  "steer-by-wire"
  ],
  "suspension-types": [
-  "double-wishbone"
+  "macpherson",
+  "double-wishbone",
+  "multi-link",
+  "torsion-beam",
+  "live-axle",
+  "leaf-spring",
+  "pushrod",
+  "air-spring",
+  "adaptive-damper"
  ],
  "wheels-and-brakes": [
   "brake-pedal",
@@ -711,7 +840,10 @@
   "wheel-speed-sensor",
   "tone-ring",
   "stability-control",
-  "yaw-sensor"
+  "yaw-sensor",
+  "traction-control",
+  "auto-braking",
+  "regen-braking"
  ],
  "wheels-and-brakes-brakes": [
   "brake-pedal",
@@ -720,8 +852,10 @@
   "brake-fluid",
   "brake-lines",
   "disc",
+  "ceramic-disc",
   "caliper",
   "brake-pads",
+  "drum-brake",
   "parking-brake"
  ],
  "wheels-and-brakes-tyres": [
@@ -731,12 +865,20 @@
   "tyre-belts",
   "tyre-bead",
   "tyre-valve",
-  "tpms"
+  "tpms",
+  "summer-tyre",
+  "winter-tyre",
+  "all-season-tyre",
+  "run-flat"
  ],
  "wheels-and-brakes-wheels": [
   "rim",
   "spokes",
   "wheel-nuts",
-  "alloy-wheel"
+  "steel-wheel",
+  "alloy-wheel",
+  "multi-piece-wheel",
+  "wire-wheel",
+  "aero-wheel"
  ]
 }

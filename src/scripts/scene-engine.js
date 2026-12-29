@@ -32,6 +32,7 @@ export async function buildScene({scene}){
     labels:st=>st.inside&&!st.section?['pistons','crankshaft','camshafts','timing-chain']:st.keys,
     moves:()=>true,tick(dt,st){th+=st.value*6*dt;flow+=dt*(.35+st.value/45)},seek(t){th=t*180;flow=t},
     strokes:()=>['Intake','Compression','Power','Exhaust'],
+    hush(){E.pose(th,{power:0,section:0})},
     pose(t,st,pick){const md=mode(st);E.root.rotation.z=md==='cycle'?-30*K.RAD:0;E.root.updateMatrixWorld(true);
       E.pose(th,{power:md==='crank'||md==='spark'||(md==='engine'&&st.inside&&!st.part)?1:0,section:md==='cycle'?1:0});
       for(const s of X.spin)s.o.rotation.z=s.ratio?-th*K.RAD*s.ratio:-flow*s.speed;X.plate.rotation.x=.25+.9*(st.value-2)/118;

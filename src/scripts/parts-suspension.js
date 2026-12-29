@@ -21,7 +21,6 @@ export default function({kit,model,pieces}){const {put,box,cyl,tube,bar,aim,spri
   const wheelAt=V(0,652,905),u1=V(0,560,1130),u2=V(0,345,1310);const sw=group([0,652,905]);sw.rotation.x=-.38;const swIn=group([0,0,0],sw);put('steering-wheel',ring(172,17,'z',60),'dark',null,null,swIn);put('steering-wheel',cyl(52,40,'z'),'dark',null,null,swIn);for(const a of[0,PI,-H])put('steering-wheel',box(130,34,14,6),'alu',[100*Math.cos(a),100*Math.sin(a),4],[0,0,a],swIn);put('steering-wheel',box(26,22,20,5),'red',[0,172,0],null,swIn);
   const cols=[[wheelAt,u1],[u1,u2]].map(([a,b])=>{const m=bar('steering-column',a.toArray(),b.toArray(),15,'steel');return m});for(const p of[u1,V(0,400,1264)])put('steering-column',box(46,46,46,8),'iron',p.toArray(),[.6,0,0]);const pin=group([0,322,1310]);put('steering-rack',new THREE.CylinderGeometry(16,16,60,10),'brass',null,[.9,0,0],pin);
   put('steering-assist',cyl(58,150,'x'),'dark',[-330,395,1310]);put('steering-assist',box(110,80,100,12),'alu',[-210,372,1310]);put('steering-assist',cyl(40,20,'x'),'copper',[-414,395,1310]);
-  put('alignment',box(4,4,900,1),'red',[984,30,1484]).userData.steer=1;put('alignment',box(4,4,900,1),'red',[-984,30,1484]).userData.steer=1;const al=kit.meshes.filter(m=>m.userData.steer);for(const x of[984,-984])put('alignment',box(3,3,900,1),'white',[x*1.0,28,1484]);
   const lerp=(a,b,t)=>a+(b-a)*t,P=V(0,0,0),Q=V(0,0,0),R2=V(0,0,0);
   const front=[[250,60,1130],[1130,860,1840]];
   return{pickSize:.17,
@@ -41,4 +40,4 @@ export default function({kit,model,pieces}){const {put,box,cyl,tube,bar,aim,spri
         P.lerpVectors(V(s*420,235,z),lo,.74);P.y+=24;const mid=P.clone().lerp(c.top,.52);aim(c.d1,P,mid);aim(c.d2,P.clone().lerp(c.top,.4),c.top);c.spring.userData.stretch(P.clone().lerp(c.top,.2),P.clone().lerp(c.top,.96));
         const le=V(s*420,235,z).lerp(lo,.5);le.z=c.barEnd.z*.6+z*.4;const be=c.barEnd.clone();be.y=330+(y-384)*.4;aim(barMesh[(c.f?1:0)+'_'+s],V(s*455,330,c.barEnd.z),be);aim(c.link,be,le);
         if(c.tie){aim(c.tie,V(s*505+dx,300,1310),V(s*820+dx*.98,y-70,z-150))}}
-      rack.position.x=dx;swIn.rotation.z=steering?steer/100*7.8:0;pin.rotation.y=steer*.06;al.forEach(m=>{m.rotation.y=yaw});return amp>0&&false}}}
+      rack.position.x=dx;swIn.rotation.z=steering?steer/100*7.8:0;pin.rotation.y=steer*.06;return amp>0&&false}}}

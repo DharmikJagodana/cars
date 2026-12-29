@@ -32,7 +32,8 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   const canvas=ren.domElement;canvas.tabIndex=0;canvas.setAttribute('role','application');canvas.setAttribute('aria-roledescription','3D model');canvas.setAttribute('aria-label',label);host.prepend(canvas);
 
   const meshes=S.meshes,byPart=new Map();
-  for(const m of meshes){const u=m.userData;u.ids??=[u.part];u.mat=m.material;m.castShadow=m.receiveShadow=!m.material.transparent;for(const k of u.ids)if(k)(byPart.get(k)||byPart.set(k,[]).get(k)).push(m)}
+  let known=0;
+  const learn=()=>{for(;known<meshes.length;known++){const m=meshes[known],u=m.userData;u.ids??=[u.part];u.mat=m.material;m.castShadow=m.receiveShadow=!m.material.transparent;for(const k of u.ids)if(k)(byPart.get(k)||byPart.set(k,[]).get(k)).push(m)}};learn();
   const drawn=new Set([...byPart.keys(),...(S.alsoDrawn||[])]);
 
   // ---------- looks ----------
@@ -43,18 +44,18 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   const scheme=matchMedia('(prefers-color-scheme: dark)');scheme.addEventListener('change',theme);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
 
   // ---------- flow dots ----------
-  const dotG=new THREE.SphereGeometry(1,12,8),dots=S.flows.map(f=>{const len=f.c.getLength(),n=Math.max(2,Math.round(len/f.gap)),two=Array.isArray(FLOW[f.color]);
-    const m=new THREE.InstancedMesh(dotG,new THREE.MeshBasicMaterial({color:two?'#fff':FLOW[f.color],toneMapped:false}),n);m.frustumCulled=false;m.visible=false;scene.add(m);
-    const pts=f.c.getSpacedPoints(Math.max(60,Math.round(len/12)));const a=two&&new THREE.Color(FLOW[f.color][0]),b=two&&new THREE.Color(FLOW[f.color][1]);if(two)for(let i=0;i<n;i++)m.setColorAt(i,a);return{...f,m,n,len,pts,a,b}});
+  const dotG=new THREE.SphereGeometry(1,12,8),addFlow=f=>{const len=f.c.getLength(),n=Math.max(2,Math.round(len/f.gap)),two=Array.isArray(FLOW[f.color]);
+    const m=new THREE.InstancedMesh(dotG,new THREE.MeshBasicMaterial({color:two?'#fff':FLOW[f.color],toneMapped:false}),n);m.frustumCulled=false;m.visible=false;(f.parent||scene).add(m);
+    const pts=f.c.getSpacedPoints(Math.max(60,Math.round(len/12)));const a=two&&new THREE.Color(FLOW[f.color][0]),b=two&&new THREE.Color(FLOW[f.color][1]);if(two)for(let i=0;i<n;i++)m.setColorAt(i,a);dots.push({...f,m,n,len,pts,a,b})},dots=[];S.flows.forEach(addFlow);S.addFlow=addFlow;
   const O=new THREE.Object3D(),C=new THREE.Color();
   function runDots(t){const near=Math.min(1,cam.position.distanceTo(ctl.target)/size3*.75);for(const d of dots){if(!d.m.visible)continue;const off=(t*d.speed/d.len)%(1/d.n);
-      for(let i=0;i<d.n;i++){let u=i/d.n+off;const x=u*(d.pts.length-1),j=Math.min(d.pts.length-2,Math.floor(x));O.position.lerpVectors(d.pts[j],d.pts[j+1],x-j);O.scale.setScalar(d.r*near*Math.min(1,u*12,(1-u)*12)+.01);O.updateMatrix();d.m.setMatrixAt(i,O.matrix);if(d.a)d.m.setColorAt(i,C.copy(d.a).lerp(d.b,u))}
+      for(let i=0;i<d.n;i++){let u=i/d.n+off;const x=u*(d.pts.length-1),j=Math.min(d.pts.length-2,Math.floor(x));O.position.lerpVectors(d.pts[j],d.pts[j+1],x-j);O.scale.setScalar(d.r*(d.stand?1:near)*Math.min(1,u*12,(1-u)*12)+.01);O.updateMatrix();d.m.setMatrixAt(i,O.matrix);if(d.a)d.m.setColorAt(i,C.copy(d.a).lerp(d.b,u))}
       d.m.instanceMatrix.needsUpdate=true;if(d.a)d.m.instanceColor.needsUpdate=true}}
 
   // ---------- which parts are solid ----------
   let hover=null;
   const pick=()=>state.part&&drawn.has(state.part)?state.part:null,has=(m,id)=>m.userData.ids.includes(id);
-  function paint(){const p=pick();S.enter?.(state,p);
+  function paint(){const p=pick();S.enter?.(state,p);learn();
     for(const m of meshes){const look=S.look(m,state,p);m.visible=look!=='hide';m.userData.look=look;const mat=m.userData.mat;
       m.material=look==='near'?near:look==='cover'?cover:look==='far'?far:p&&has(m,p)&&!S.plainPick?.(state)?tint(lit,mat,.16):hover&&has(m,hover)?tint(hov,mat,.35):mat;
       m.renderOrder=look==='solid'?(mat.transparent?3:0):2;m.castShadow=look==='solid'&&!mat.transparent}
@@ -66,7 +67,7 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   const v=new THREE.Vector3(),tb=new THREE.Box3(),from={p:new THREE.Vector3(),t:new THREE.Vector3()},to={p:new THREE.Vector3(),t:new THREE.Vector3()};let fly=1;ctl.addEventListener('start',()=>fly=1);
   const corners=(b,out)=>{for(let i=0;i<8;i++)out.push(new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z))};
   function points(){const out=[],p=pick(),fixed=S.bounds?.(state,p);scene.updateMatrixWorld();if(fixed){tb.min.set(...fixed[0]);tb.max.set(...fixed[1]);corners(tb,out);return out}
-    for(const m of p?byPart.get(p).filter(m=>m.visible):meshes.filter(m=>m.visible&&/solid|cover/.test(m.userData.look)&&!m.userData.noFrame)){tb.setFromObject(m);if(!tb.isEmpty())corners(tb,out)}
+    for(const m of p?(byPart.get(p)||[]).filter(m=>m.visible):meshes.filter(m=>m.visible&&/solid|cover/.test(m.userData.look)&&!m.userData.noFrame)){tb.setFromObject(m);if(!tb.isEmpty())corners(tb,out)}
     if(p&&out.length){const B=new THREE.Box3().setFromPoints(out),c=B.getCenter(new THREE.Vector3()),z=B.getSize(new THREE.Vector3()),g=Math.max(1.5,size3*(S.pickSize||.4)/Math.max(z.x,z.y,z.z,1));B.setFromCenterAndSize(c,z.multiplyScalar(g).addScalar(size3*.05));out.length=0;corners(B,out)}
     return out}
   const below=()=>bar&&!bar.hidden?bar.offsetHeight:0,above=()=>strip&&!strip.hidden?56:0;
@@ -86,8 +87,9 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
     if(p.count>200||m.userData.many>1){let best=1e15,k=0;const step=Math.max(1,Math.floor(p.count/1500));for(let i=0;i<p.count;i+=step){v.fromBufferAttribute(p,i);const d=v.distanceToSquared(c);if(d<best){best=d;k=i}}c.fromBufferAttribute(p,k)}
     return()=>v.copy(c).applyMatrix4(m.matrixWorld)};
   function makeLabels(){for(const l of labels){l.b.remove();l.l.remove();l.c.remove()}
-    const ids=(pick()?[pick()]:S.labels(state)).filter(id=>byPart.has(id)&&byPart.get(id).some(m=>m.visible));
-    labels=ids.map(id=>{const b=document.createElement('button');b.type='button';b.textContent=nameOf(id);if(state.part)b.className='on';b.onclick=()=>go(id);tags.append(b);const l=document.createElementNS(NS,'line'),c=document.createElementNS(NS,'circle');c.setAttribute('r',4);svg.append(l,c);return{id,b,l,c,at:anchorOf(id),w:b.offsetWidth,h:b.offsetHeight}})}
+    const ids=(S.standOf?.(state)?[]:pick()?[pick()]:S.labels(state)).filter(id=>byPart.has(id)&&byPart.get(id).some(m=>m.visible));
+    labels=ids.map(id=>{const b=document.createElement('button');b.type='button';b.textContent=nameOf(id);if(state.part)b.className='on';b.onclick=()=>go(id);tags.append(b);const l=document.createElementNS(NS,'line'),c=document.createElementNS(NS,'circle');c.setAttribute('r',4);svg.append(l,c);return{id,b,l,c,at:anchorOf(id),w:b.offsetWidth,h:b.offsetHeight}});
+    for(const n of S.notes?.(state)||[]){const b=document.createElement('span');b.textContent=n.text;tags.append(b);const l=document.createElementNS(NS,'line'),c=document.createElementNS(NS,'circle');c.setAttribute('r',4);svg.append(l,c);labels.push({b,l,c,at:()=>n.at(v),w:b.offsetWidth,h:b.offsetHeight})}}
   const SA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k].toFixed(1))};
   function placeLabels(){const W=host.clientWidth,H=host.clientHeight-below(),topY=above()+8;
     const L=labels.map(l=>{const p=l.at().project(cam);return{l,x:(p.x+1)*W/2,y:(1-p.y)*host.clientHeight/2,on:p.z<1&&Math.abs(p.x)<1.02&&Math.abs(p.y)<1.02}});
@@ -122,7 +124,7 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   let first=true,w0=0;
   const api={drawn,S,ren,cam,frame:()=>frame(false),zoom,step,seek(t){time=t;S.seek?.(t);dirty=true},poke(){dirty=true},stop(){live=false},
     dispose(){live=false;ro.disconnect();scheme.removeEventListener('change',theme);ren.dispose();ren.forceContextLoss();canvas.remove();tags.replaceChildren()},
-    show(now){paint();size();S.pose(time,state,pick());makeLabels();frame(first||now);first=false}};
+    show(now){const w=S.wait?.(state);if(w){const id=state.part;state.onWait?.(true);w.then(()=>{state.onWait?.(false);if(state.part===id){state.onReady?.();api.show(now)}},e=>{console.error(e);state.onWait?.(false)});return}paint();size();S.pose(time,state,pick());makeLabels();frame(first||now);first=false}};
   const ro=new ResizeObserver(()=>{size();if(Math.abs(host.clientWidth-w0)>40){w0=host.clientWidth;frame(true)}});ro.observe(host);
   new IntersectionObserver(e=>{awake=e[0].isIntersecting;dirty=true}).observe(host);
   document.fonts?.ready.then(()=>{makeLabels();dirty=true});

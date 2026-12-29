@@ -33,7 +33,9 @@ Before launch, check Cloudflare's AI bot settings for the domain. If they block 
 | Line drawings | `src/data/figures.mjs` |
 | Pages and shared parts of the design | `src/pages`, `src/layouts`, `src/components` |
 | Colours, type and layout | `src/styles/site.css` |
-| 3D models of each topic | `src/scripts/parts-*.js`, `engine.js`, `systems.js` |
+| 3D models of each topic | `src/scripts/parts-*.js`, `scene-cabin.js`, `engine.js`, `systems.js` |
+| 3D models that stand on their own | `src/scripts/stand-*.js`, chosen in `stands.js` |
+| Model files | `public/models/car.glb`, `public/models/parts/` |
 
 When you change text, update the `updated` date in `src/site.config.mjs`. It feeds the pages, the sitemap and the structured data. After changing a 3D model, run `npm run build && npm run images && npm run build` to redraw the still pictures.
 
@@ -48,4 +50,4 @@ npm run lighthouse
 
 ## Credits
 
-The car body is adapted from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Colours, textures and logos were changed or removed, panels were cut apart, and all mechanical parts were added. Other licences are in `public/licenses.txt`. This project is not connected with any car maker.
+The car body is adapted from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Colours, textures and logos were changed or removed, panels were cut apart, and all mechanical parts were added. The other cars, the cabin, the seats and some wheels come from 26 more models under CC BY 4.0, listed with their makers in `src/data/credits.mjs`, on the About page and in `public/licenses.txt`. Other licences are in `public/licenses.txt`. This project is not connected with any car maker.
