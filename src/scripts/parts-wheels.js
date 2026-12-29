@@ -17,6 +17,7 @@ export default function({kit,model,pieces}){const {put,box,cyl,tube,ring,group,b
     flow(['brakes'],kit.meshes[kit.meshes.length-1].userData.curve,'brake',{speed:300,gap:150,r:15})});
   // pedal, booster, cylinder and ABS in front of the driver, who sits in the middle of this car
   const ped=group([-70,620,1290]);put('brake-pedal',box(20,300,14,4),'steel',[0,-150,0],[.12,0,0],ped);put('brake-pedal',box(84,64,16,6),'rubber',[0,-300,-34],[.25,0,0],ped);
+  put('brake-pedal',box(64,56,120,8),'dark',[-70,632,1340]);put('brake-pedal',cyl(9,84,'x'),'steel',[-70,620,1290]);
   const rod=put('brake-booster',cyl(9,120,'z'),'steel',[-70,540,1330]);put('brake-booster',cyl(120,70,'z',50),'dark',[-70,540,1430]);put('brake-booster',cyl(108,30,'z',50),'black',[-70,540,1480]);
   put('master-cylinder',cyl(30,170,'z'),'alu',[-70,540,1575]);put(['brake-fluid','master-cylinder'],box(90,70,130,16),'clear',[-70,610,1570]);put('brake-fluid',box(82,36,122,12),'yellow',[-70,592,1570]);put('master-cylinder',cyl(28,16),'black',[-70,652,1570]);
   tube('brake-lines',[[-70,530,1660],[-140,480,1640],[-260,500,1500],[-300,560,1400]],8,'orange');tube('brake-lines',[[-40,530,1610],[-150,440,1600],[-300,470,1480],[-330,530,1400]],8,'orange');
@@ -37,11 +38,11 @@ export default function({kit,model,pieces}){const {put,box,cyl,tube,ring,group,b
   for(const [k,p]of Object.entries({disc:[945,520,1484],caliper:[985,430,1300],'brake-pads':[950,300,1310],'wheel-speed-sensor':[868,500,1484],'tone-ring':[868,384,1484],rim:[1050,625,1500],spokes:[1050,470,1570]}))kit.anchors[k]=V(...p);
   const TY=['tyre-tread','tyre-sidewall','tyre-belts','tyre-bead','wear-bars','tyre-valve','tpms'],near=[[700,0,1090],[1130,770,1880]];
   const onlyFL=st=>{const one=st.section==='wheels';for(const m of kit.meshes){m.userData.all??=m.userData.ids;const nuts=m.userData.all.includes('wheel-nuts');m.userData.ids=one&&nuts&&m.parent!==spin[2]?[]:m.userData.all}};
-  return{pickSize:.14,alsoDrawn:[],
+  return{pickSize:.14,alsoDrawn:[],placed:['rim','spokes'],
     enter:onlyFL,
     sections:{overview:{show:['disc','caliper','brake-pads','master-cylinder','brake-booster','brake-lines','brake-pedal','abs-unit','brake-fluid'],angle:[52,24]},
       brakes:{angle:[48,26],wheels:(i)=>i===2?'hide':'far',angles:{disc:[70,12],caliper:[104,14],'brake-pads':[104,14],'brake-pedal':[-130,14],'parking-brake':[150,14]},bounds:{disc:near,caliper:near,'brake-pads':near,'parking-brake':[[500,100,-1700],[1100,650,-1000]]},control:{label:'Brake pedal',min:0,max:100,value:35,text:v=>v+'%'}},
-      'abs-and-stability':{angle:[48,30],wheels:(i)=>i===2?'hide':'far',angles:{'tone-ring':[-60,16],'wheel-speed-sensor':[-60,16]},bounds:{'tone-ring':near,'wheel-speed-sensor':near}},
+      'abs-and-stability':{context:['disc'],angle:[48,30],wheels:(i)=>i===2?'hide':'far',angles:{'tone-ring':[-60,16],'wheel-speed-sensor':[-60,16]},bounds:{'tone-ring':near,'wheel-speed-sensor':near}},
       tyres:{angle:[56,14],wheels:(i,u)=>i===2?(u.mat==='tyre'||u.mat==='caliper'?'hide':'far'):'far',still:true,angles:{'tyre-belts':[70,30],'tyre-bead':[70,20]},bounds:Object.fromEntries(TY.map(k=>[k,near]))},
       wheels:{angle:[58,10],still:true,context:[],frame:near,bounds:{rim:near,spokes:near,'wheel-nuts':near,'alloy-wheel':near}}},
     pose(t,st){const br=st.section==='brakes'||!st.section?st.value/100:0,push=st.section==='brakes'?br:.3;for(const d of spin)d.rotation.x=st.section==='wheels'||st.section==='tyres'?0:t*(5.2*(1-br)+.05);if(st.section!=='tyres')model.wheels.forEach((w,i)=>w.g.rotation.x=spin[i].rotation.x);else model.wheels.forEach(w=>w.g.rotation.x=0);

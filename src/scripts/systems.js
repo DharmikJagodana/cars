@@ -46,7 +46,7 @@ export function buildSystems(E){
   put('fuel-tank',box(620,170,330,46),'black',[0,TY,TZ]);
   put('fuel-level',new THREE.BoxGeometry(560,86,280),'fuel',[0,TY-36,TZ]).userData.part='fuel-tank';
   put('fuel-pump',cy(46,12,36),'black',[-90,TY+92,TZ]);put('fuel-pump',cy(26,120,28),'alu',[-90,TY-2,TZ]);put('fuel-pump',cy(34,22,28),'white',[-90,TY-66,TZ]);
-  put('fuel-level-sender',new THREE.CylinderGeometry(2.5,2.5,130,8),'steel',[-10,TY-14,TZ],[0,0,1.15]);put('fuel-level-sender',box(34,20,26,8),'orange',[50,TY+13,TZ]);
+  put('fuel-level-sender',new THREE.CylinderGeometry(3,3,122,8),'steel',[-4,TY-14,TZ],[0,0,-1.153]);put('fuel-level-sender',box(34,20,26,8),'orange',[50,TY+13,TZ]);
   put('fuel-level-sender',box(16,40,14,3),'dark',[-66,TY-38,TZ]);
   pipe('filler-neck',[[240,TY+60,TZ],[330,TY+120,TZ],[400,TY+210,TZ+10],[440,TY+290,TZ+20]],27,'black',20);
   put('filler-neck',new THREE.CylinderGeometry(36,36,24,32),'dark',[450,TY+310,TZ+23],[0,0,-.42]);put('filler-neck',box(12,30,8,3),'white',[456,TY+326,TZ+24],[0,0,-.42]);
@@ -182,13 +182,13 @@ export function buildSystems(E){
   put('throttle-position-sensor',box(16,34,34,4),'orange',[90,400,302]);
   put('knock-sensor',cy(15,14,28),'dark',[0,118,-60]);put('knock-sensor',cy(6,24,6),'steel',[0,124,-60]);
   put('fuel-pressure-sensor',cy(8,22,6),'brass',[0,330,250]);put('fuel-pressure-sensor',box(16,14,16,3),'dark',[0,346,250]);
-  put('accelerator-pedal',box(54,96,10,6),'rubber',[-330,20,-600],[.5,0,0]);put('accelerator-pedal',cy(5,130,10),'steel',[-330,82,-636],[.55,0,0]);put('accelerator-pedal',box(60,54,40,6),'dark',[-330,140,-670]);
-  put('obd-port',box(70,26,34,6),'dark',[-200,150,-640]);put('obd-port',box(54,14,6,3),'blue',[-200,150,-621]);
+  put('accelerator-pedal',box(54,96,10,6),'rubber',[-330,20,-650],[.5,0,0]);pipe('accelerator-pedal',[[-330,30,-640],[-330,80,-612],[-330,140,-596]],7,'steel',10);put('accelerator-pedal',box(60,64,46,6),'dark',[-330,146,-580]);
+  put('obd-port',box(70,26,34,6),'dark',[-200,150,-640]);put('obd-port',box(54,14,6,3),'blue',[-200,150,-659]);
   const eIn=[EC[0]-98,EC[1],EC[2]],hub=[250,340,-120];
   const wires=[[[90,416,302],[150,420,240]],[[0,456,-150],[90,452,-140]],[[-232,488,368],[-120,470,330],[110,460,250]],[[-140,482,364],[-60,476,330],[110,460,250]],[[58,268,318],[150,350,290],[200,400,200]],
     [[-90,268,376],[-60,330,372],[60,380,350],[180,420,240]],[[-72,-40,356],[-160,60,380],[-190,240,372],[-110,440,340],[120,462,250]],[[0,132,-60],[0,170,-316],[120,330,-330],[200,350,-220]],[[0,352,250],[60,372,290],[170,420,230]],
     [[-96,-4,276],[-170,60,330],[-196,240,360],[-116,446,336],[120,466,246]],[[166,-24,-600],[250,40,-520],[300,160,-330]],[[-166,-24,-600],[0,40,-520],[250,130,-400],[310,190,-300]],[[160,-24,-900],[260,40,-700],[300,160,-330]],
-    [[-330,166,-670],[-200,240,-600],[200,280,-420],[290,250,-300]],[[-200,150,-656],[-100,230,-600],[210,270,-420],[290,240,-290]]];
+    [[-330,176,-574],[-200,240,-540],[200,280,-420],[290,250,-300]],[[-200,150,-624],[-100,230,-560],[210,270,-420],[290,240,-290]]];
   wires.forEach((w,i)=>{const via=i<10?[hub]:[];const c=pipe('engine-harness',[...w,...via,eIn],3.2,['black','blue','yellow','green','orange'][i%5],7);flow('control',c,'signal',{speed:300,gap:150,r:7,skin:4})});
   pipe('engine-harness',[hub,[320,280,-140],eIn],10,'rubber',12);anchors['engine-harness']=V(270,320,-125);
   for(let c=1;c<=12;c++){const s=K.bank(c)?1:-1,p=E.w(K.bank(c),0,294);if(c%6==1)pipe('engine-harness',[[p[0],p[1],225],[p[0],p[1]+3,0],[p[0],p[1]+3,-260],[s*110,370,-310],[180,372,-200],hub],5,'rubber',8)}

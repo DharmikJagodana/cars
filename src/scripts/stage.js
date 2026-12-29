@@ -39,7 +39,7 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   // ---------- looks ----------
   const near=ghost(S.ghost?.[0]??.4),far=ghost(S.ghost?.[1]??.24),cover=ghost(.95),lit=new Map(),hov=new Map();
   const RED=new THREE.Color('#d8141a');
-  const tint=(map,m,k)=>{if(!m.emissive)return m;if(!map.has(m)){const c=m.clone();c.emissive.set('#e01b1b');c.emissiveIntensity=k;const h={};c.color.getHSL(h);if(map===lit)c.color.lerp(RED,Math.min(1,.2+h.l));map.set(m,c)}return map.get(m)};
+  const tint=(map,m,k)=>{if(!m.emissive)return m;if(!map.has(m)){const c=m.clone();c.emissive.set('#e01b1b');c.emissiveIntensity=k;const h={};c.color.getHSL(h);if(map===lit)c.color.lerp(RED,Math.min(1,.2+h.l+h.s*.45));map.set(m,c)}return map.get(m)};
   let dirty=true;const theme=()=>{const c=getComputedStyle(host).color;for(const g of[near,far,cover])g.uniforms.col.value.setStyle(c);dirty=true};
   const scheme=matchMedia('(prefers-color-scheme: dark)');scheme.addEventListener('change',theme);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
 
@@ -58,7 +58,7 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   function paint(){const p=pick();S.enter?.(state,p);learn();
     for(const m of meshes){const look=S.look(m,state,p);m.visible=look!=='hide';m.userData.look=look;const mat=m.userData.mat;
       m.material=look==='near'?near:look==='cover'?cover:look==='far'?far:p&&has(m,p)&&!S.plainPick?.(state)?tint(lit,mat,.16):hover&&has(m,hover)?tint(hov,mat,.35):mat;
-      m.renderOrder=look==='solid'?(mat.transparent?3:0):2;m.castShadow=look==='solid'&&!mat.transparent}
+      m.renderOrder=look==='solid'||look==='room'?(mat.transparent?3:0):2;m.castShadow=look==='solid'&&!mat.transparent}
     for(const d of dots)d.m.visible=S.flowOn(d,state,p);ren.shadowMap.needsUpdate=true;dirty=true}
 
   // ---------- camera ----------
@@ -76,10 +76,11 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
     const W=host.clientWidth,H=host.clientHeight,t=Math.tan(cam.fov/2*RAD),ty=t*(H-below()-above())/H*.9,tx=t*W/H*.9;let dist=size3*4;
     for(let k=0;k<12;k++){let x0=9,x1=-9,y0=9,y1=-9;for(const p of P){v.copy(p).sub(c);const z=Math.max(size3*.05,dist-v.dot(dir)),x=v.dot(r)/z,y=v.dot(u)/z;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
       c.addScaledVector(r,(x0+x1)/2*dist).addScaledVector(u,(y0+y1)/2*dist);dist*=Math.max((x1-x0)/2/tx,(y1-y0)/2/ty)**.8}
-    from.p.copy(cam.position);from.t.copy(ctl.target);to.t.copy(c);to.p.copy(c).addScaledVector(dir,dist);fly=now||calm?1:0;if(fly===1){cam.position.copy(to.p);ctl.target.copy(to.t)}ctl.update();dirty=true}
+    from.p.copy(cam.position);from.t.copy(ctl.target);to.t.copy(c);to.p.copy(c).addScaledVector(dir,dist);fly=now||calm?1:0;if(fly===1){cam.position.copy(to.p);ctl.target.copy(to.t)}ctl.update();dirty=true;spot()}
   const zoom=k=>{fly=1;cam.position.sub(ctl.target).multiplyScalar(k).clampLength(ctl.minDistance,ctl.maxDistance).add(ctl.target);ctl.update();dirty=true};
 
   // ---------- labels ----------
+  const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
   const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');tags.append(svg);let labels=[];
   const anchorOf=id=>{const m=byPart.get(id).find(m=>m.visible&&m.userData.look!=='far')||byPart.get(id)[0];if(S.anchors[id])return()=>v.copy(S.anchors[id]);
     if(!m.geometry.attributes.position)return()=>v.set(0,-1e6,0);m.geometry.computeBoundingBox();const c=m.geometry.boundingBox.getCenter(new THREE.Vector3()),p=m.geometry.attributes.position;
@@ -90,9 +91,35 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
     const ids=(S.standOf?.(state)?[]:pick()?[pick()]:S.labels(state)).filter(id=>byPart.has(id)&&byPart.get(id).some(m=>m.visible));
     labels=ids.map(id=>{const b=document.createElement('button');b.type='button';b.textContent=nameOf(id);if(state.part)b.className='on';b.onclick=()=>go(id);tags.append(b);const l=document.createElementNS(NS,'line'),c=document.createElementNS(NS,'circle');c.setAttribute('r',4);svg.append(l,c);return{id,b,l,c,at:anchorOf(id),w:b.offsetWidth,h:b.offsetHeight}});
     for(const n of S.notes?.(state)||[]){const b=document.createElement('span');b.textContent=n.text;tags.append(b);const l=document.createElementNS(NS,'line'),c=document.createElementNS(NS,'circle');c.setAttribute('r',4);svg.append(l,c);labels.push({b,l,c,at:()=>n.at(v),w:b.offsetWidth,h:b.offsetHeight})}}
+  // Put each label's dot on a spot of its part that can really be seen from here. The scene is drawn once, very small,
+  // with a number per mesh instead of a colour; a part that is fully hidden behind another gets no label.
+  const mark=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{n:{value:new THREE.Vector2()}},vertexShader:`void main(){vec4 p=vec4(position,1.);
+    #ifdef USE_INSTANCING
+    p=instanceMatrix*p;
+    #endif
+    gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'uniform vec2 n;void main(){gl_FragColor=vec4(n,0.,1.);}'}),SW=280;let tiny=null;
+  function numbers(list){const h=tiny.height,out=new Uint8Array(SW*h*4),was=new Map(),stage=scene.children.map(o=>[o,o.visible]),keep=new Set(list);
+    for(const [o]of stage)if(o===floor)o.visible=false;for(const d of dots){was.set(d.m,[d.m.material,d.m.visible]);d.m.visible=false}
+    meshes.forEach((m,i)=>{was.set(m,[m.material,m.visible,m.onBeforeRender]);if(!keep.has(m)){m.visible=false;return}m.material=mark;m.onBeforeRender=()=>{mark.uniforms.n.value.set((i+1)%256/255,Math.floor((i+1)/256)/255);mark.uniformsNeedUpdate=true}});
+    const c=new THREE.Color(),a=ren.getClearAlpha();ren.getClearColor(c);ren.setClearColor(0,0);ren.setRenderTarget(tiny);ren.clear();ren.render(scene,cam);ren.readRenderTargetPixels(tiny,0,0,SW,h,out);ren.setRenderTarget(null);ren.setClearColor(c,a);
+    for(const [m,w]of was){m.material=w[0];m.visible=w[1];if(w[2])m.onBeforeRender=w[2]}for(const [o,w]of stage)o.visible=w;
+    const id=new Int32Array(SW*h);for(let i=0;i<id.length;i++)id[i]=out[i*4]+out[i*4+1]*256-1;return id}
+  function middle(ok,h){let n=0,sx=0,sy=0;const d=new Uint16Array(SW*h);for(let y=1;y<h-1;y++)for(let x=1;x<SW-1;x++){const i=y*SW+x;if(ok[i]){n++;sx+=x;sy+=y;d[i]=1+Math.min(d[i-1],d[i-SW])}}
+    if(n<5)return null;for(let y=h-2;y>0;y--)for(let x=SW-2;x>0;x--){const i=y*SW+x;if(d[i])d[i]=Math.min(d[i],1+d[i+1],1+d[i+SW])}
+    sx/=n;sy/=n;let deep=0;for(const q of d)if(q>deep)deep=q;deep=Math.min(deep,4);let best=1e9,at=null;for(let y=1;y<h-1;y++)for(let x=1;x<SW-1;x++)if(d[y*SW+x]>=deep){const e=(x-sx)**2+(y-sy)**2;if(e<best){best=e;at=[x,y]}}return at}
+  function spot(){const L=labels.filter(l=>l.id&&!S.placed?.includes(l.id));if(!L.length||!host.clientWidth||!host.clientHeight)return;const h=Math.max(40,Math.round(SW*host.clientHeight/host.clientWidth));if(!tiny||tiny.height!==h){tiny?.dispose();tiny=new THREE.WebGLRenderTarget(SW,h)}
+    const P=cam.position.clone(),Q=cam.quaternion.clone();ren.shadowMap.needsUpdate=false;cam.position.copy(to.p);cam.lookAt(to.t);cam.updateMatrixWorld();S.eye?.(v.copy(to.p).sub(to.t).normalize());S.settled=true;S.pose(time,state,pick());scene.updateMatrixWorld();
+    const solid=meshes.filter(m=>m.visible&&/solid|room/.test(m.userData.look)&&!m.material.transparent),front=numbers(solid);
+    for(const l of L){const all=byPart.get(l.id).filter(m=>m.visible&&/solid|cover|near/.test(m.userData.look)),own=all.filter(m=>m.userData.ids[0]===l.id);let at=null,set;
+      for(const [ms,over]of[[own,0],[all,0],[own,1],[all,1]]){set=new Set(ms.filter(m=>!!over!==solid.includes(m)));if(!set.size)continue;const id=over?numbers([...set]):front;const ok=i=>id[i]>=0&&set.has(meshes[id[i]]);
+        at=middle(Uint8Array.from(id,(q,i)=>ok(i)&&(!over||front[i]<0)?1:0),h)||(over&&middle(Uint8Array.from(id,(q,i)=>ok(i)?1:0),h));if(at)break}
+      l.gone=!at&&L.length>1;if(!at)continue;ray.setFromCamera(pt.set((at[0]+.5)/SW*2-1,(at[1]+.5)/h*2-1),cam);const hit=ray.intersectObjects([...set],false)[0];if(!hit)continue;
+      // follow the part when it slides, but do not go round with it when it spins
+      const m=hit.object,o=new THREE.Vector3().setFromMatrixPosition(m.matrixWorld),q=hit.point.clone().sub(o);l.at=()=>v.setFromMatrixPosition(m.matrixWorld).add(q)}
+    cam.position.copy(P);cam.quaternion.copy(Q);cam.updateMatrixWorld();S.settled=false;S.pose(time,state,pick());ren.shadowMap.needsUpdate=true;dirty=true}
   const SA=(e,o)=>{for(const k in o)e.setAttribute(k,o[k].toFixed(1))};
   function placeLabels(){const W=host.clientWidth,H=host.clientHeight-below(),topY=above()+8;
-    const L=labels.map(l=>{const p=l.at().project(cam);return{l,x:(p.x+1)*W/2,y:(1-p.y)*host.clientHeight/2,on:p.z<1&&Math.abs(p.x)<1.02&&Math.abs(p.y)<1.02}});
+    const L=labels.map(l=>{const p=l.at().project(cam);return{l,x:(p.x+1)*W/2,y:(1-p.y)*host.clientHeight/2,on:!l.gone&&p.z<1&&Math.abs(p.x)<1.02&&Math.abs(p.y)<1.02}});
     for(const q of L)q.l.b.style.visibility=q.l.l.style.visibility=q.l.c.style.visibility=q.on?'visible':'hidden';
     const mid=L.length>1?L.reduce((s,q)=>s+q.x,0)/L.length:0;
     for(const side of[-1,1]){const col=L.filter(q=>q.on&&(q.x<mid?-1:1)===side).sort((a,b)=>a.y-b.y);let y=topY;
@@ -102,7 +129,6 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
         SA(q.l.l,{x1:q.x,y1:q.y,x2:q.x<lx?lx:q.x>lx+q.l.w?lx+q.l.w:q.x,y2:q.ly+q.l.h/2});SA(q.l.c,{cx:q.x,cy:q.y})}}}
 
   // ---------- picking ----------
-  const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
   function pickAt(e,ghosts){const r=canvas.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(pt,cam);
     const hit=ms=>{const m=ray.intersectObjects(ms,false)[0]?.object;return m&&S.idOf?S.idOf(m,state):m?.userData.ids[0]};
     return hit(meshes.filter(m=>m.visible&&m.userData.look==='solid'&&m.userData.ids[0]))||(ghosts&&hit(meshes.filter(m=>m.visible&&/near|cover/.test(m.userData.look)&&m.userData.ids[0])))||null}
@@ -120,13 +146,13 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   function step(dt){if(state.play&&S.moves(state)){time+=dt;S.tick?.(dt,state);dirty=true}
     if(fly<1){fly=Math.min(1,fly+dt/.8);const k=fly*fly*(3-2*fly);cam.position.lerpVectors(from.p,to.p,k);ctl.target.lerpVectors(from.t,to.t,k);dirty=true}
     ctl.update();if(wantHover&&fly===1){setHover(pickAt(wantHover,false));wantHover=null}
-    if(!dirty)return;dirty=false;if(S.pose(time,state,pick()))ren.shadowMap.needsUpdate=true;runDots(S.flowTime?S.flowTime():time);ren.render(scene,cam);placeLabels()}
+    if(!dirty)return;dirty=false;S.eye?.(v.copy(cam.position).sub(ctl.target).normalize());if(S.pose(time,state,pick()))ren.shadowMap.needsUpdate=true;runDots(S.flowTime?S.flowTime():time);ren.render(scene,cam);placeLabels()}
   let first=true,w0=0;
   const api={drawn,S,ren,cam,frame:()=>frame(false),zoom,step,seek(t){time=t;S.seek?.(t);dirty=true},poke(){dirty=true},stop(){live=false},
     dispose(){live=false;ro.disconnect();scheme.removeEventListener('change',theme);ren.dispose();ren.forceContextLoss();canvas.remove();tags.replaceChildren()},
     show(now){const w=S.wait?.(state);if(w){const id=state.part;state.onWait?.(true);w.then(()=>{state.onWait?.(false);if(state.part===id){state.onReady?.();api.show(now)}},e=>{console.error(e);state.onWait?.(false)});return}paint();size();S.pose(time,state,pick());makeLabels();frame(first||now);first=false}};
   const ro=new ResizeObserver(()=>{size();if(Math.abs(host.clientWidth-w0)>40){w0=host.clientWidth;frame(true)}});ro.observe(host);
   new IntersectionObserver(e=>{awake=e[0].isIntersecting;dirty=true}).observe(host);
-  document.fonts?.ready.then(()=>{makeLabels();dirty=true});
+  document.fonts?.ready.then(()=>{makeLabels();spot()});
   const loop=t=>{if(!live)return;requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(awake)step(dt)};requestAnimationFrame(loop);
   return api}

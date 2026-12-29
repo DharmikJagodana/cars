@@ -165,9 +165,11 @@ export function build(scene){
   const cutM=()=>[M('cut'),M('inner')];tag='cylinder-head';
   const sect=(shape,d)=>{const g=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:24}).translate(0,0,-d);add(g,cutM(),'sec',banks[0],[0,0,cyl[1].z])};
   for(const pg of headMP)sect(toShape(pg),38);
-  add(new THREE.PlaneGeometry(124,62).translate(0,DECK+31-2,-38.2),'inner','sec',banks[0],[0,0,cyl[1].z]).material=M('dark');tag='cylinder-liner';
-  sect(poly([[-62,88],[-52,88],[-52,166],[-42,166],[-42,88],[-36.6,88],[-36.6,DECK-.6],[-62,DECK-.6]]),38);
-  sect(poly([[62,88],[52,88],[52,166],[42,166],[42,88],[36.6,88],[36.6,DECK-.6],[62,DECK-.6]]),38);
+  add(new THREE.PlaneGeometry(124,62).translate(0,DECK+31-2,-38.2),'inner','sec',banks[0],[0,0,cyl[1].z]).material=M('dark');tag='engine-block';
+  sect(poly([[-62,88],[-52,88],[-52,166],[-42,166],[-42,88],[-40.4,88],[-40.4,DECK-.6],[-62,DECK-.6]]),38);
+  sect(poly([[62,88],[52,88],[52,166],[42,166],[42,88],[40.4,88],[40.4,DECK-.6],[62,DECK-.6]]),38);
+  tag='cylinder-liner';
+  for(const q of[-1,1])add(new THREE.ExtrudeGeometry(poly([[q*36.6,84],[q*40.4,84],[q*40.4,DECK-.6],[q*36.6,DECK-.6]]),{depth:38,bevelEnabled:false}).translate(0,0,-38),'steel','sec',banks[0],[0,0,cyl[1].z]);
   add(new THREE.CylinderGeometry(36.6,36.6,DECK-88.6,64,1,true,Math.PI/2,Math.PI).translate(0,(DECK+87.4)/2,0),'inner','sec',banks[0],[0,0,cyl[1].z]);
 
   // ---------- exterior ----------
@@ -179,6 +181,13 @@ export function build(scene){
   tag='engine-block';
   shell(extr(poly([Aol,Ail,[0,110],Bil,Bol,Bbl,[92,10],[92,-34],[-92,-34],[-92,10],Abl]),568,3),'cast');
   for(let i=0;i<7;i++)for(const s of[-1,1])shell(new THREE.BoxGeometry(8,74,9),'cast',null,[s*94,2,270-90*i]);
+  // the block's own detail: bores in the two decks, ribs and core plugs down each outer wall
+  for(const b of[0,1]){const out=b?1:-1;
+    for(let i=0;i<6;i++){const z=K.cylZ(i+1+6*b);shell(new THREE.CylinderGeometry(36.5,36.5,.8,48),'dark',b,[0,DECK+.2,z]);
+      shell(new THREE.TorusGeometry(37.4,1.5,8,48).rotateX(Math.PI/2),'pol',b,[0,DECK+.4,z]);
+      shell(new THREE.CylinderGeometry(15,15,4,28).rotateZ(Math.PI/2),'pol',b,[out*61,122,z]);
+      for(const q of[-1,1])shell(new THREE.CylinderGeometry(4,4,1,16),'dark',b,[q*50,DECK+.2,z-43])}
+    for(let i=0;i<7;i++)shell(new THREE.BoxGeometry(8,DECK-98,8),'cast',b,[out*62,(DECK+92)/2,K.cylZ(1+6*b)+43-86*i])}
   tag='oil-pan';
   shell(extr(poly([[-98,-34],[98,-34],[98,-44],[84,-52],[72,-104],[-72,-104],[-84,-52],[-98,-44]]),574,3),'cast');
   for(let i=0;i<16;i++)shell(new THREE.BoxGeometry(128,14,3.5),'cast',null,[0,-109,240-32*i]);

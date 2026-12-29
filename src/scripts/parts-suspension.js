@@ -23,7 +23,7 @@ export default function({kit,model,pieces}){const {put,box,cyl,tube,bar,aim,spri
   put('steering-assist',cyl(58,150,'x'),'dark',[-330,395,1310]);put('steering-assist',box(110,80,100,12),'alu',[-210,372,1310]);put('steering-assist',cyl(40,20,'x'),'copper',[-414,395,1310]);
   const lerp=(a,b,t)=>a+(b-a)*t,P=V(0,0,0),Q=V(0,0,0),R2=V(0,0,0);
   const front=[[250,60,1130],[1130,860,1840]];
-  return{pickSize:.17,
+  const api={pickSize:.17,
     sections:{overview:{show:['coil-spring','damper','upper-arm','lower-arm','knuckle','wheel-hub','anti-roll-bar','drop-link','steering-rack','tie-rod','steering-wheel','steering-column','steering-assist','strut-mount'],angle:[38,22],control:{label:'Bump size',min:0,max:100,value:50,text:v=>v+' mm'}},
       'springs-and-dampers':{angle:[146,16],control:{label:'Bump size',min:0,max:100,value:60,text:v=>v+' mm'},one:true},
       types:{show:['double-wishbone','knuckle','ball-joint','bushes','strut-mount','wheel-hub'],angle:[146,16],control:{label:'Bump size',min:0,max:100,value:60,text:v=>v+' mm'},one:true},
@@ -40,4 +40,6 @@ export default function({kit,model,pieces}){const {put,box,cyl,tube,bar,aim,spri
         P.lerpVectors(V(s*420,235,z),lo,.74);P.y+=24;const mid=P.clone().lerp(c.top,.52);aim(c.d1,P,mid);aim(c.d2,P.clone().lerp(c.top,.4),c.top);c.spring.userData.stretch(P.clone().lerp(c.top,.2),P.clone().lerp(c.top,.96));
         const le=V(s*420,235,z).lerp(lo,.5);le.z=c.barEnd.z*.6+z*.4;const be=c.barEnd.clone();be.y=330+(y-384)*.4;aim(barMesh[(c.f?1:0)+'_'+s],V(s*455,330,c.barEnd.z),be);aim(c.link,be,le);
         if(c.tie){aim(c.tie,V(s*505+dx,300,1310),V(s*820+dx*.98,y-70,z-150))}}
-      rack.position.x=dx;swIn.rotation.z=steering?steer/100*7.8:0;pin.rotation.y=steer*.06;return amp>0&&false}}}
+      rack.position.x=dx;swIn.rotation.z=steering?steer/100*7.8:0;pin.rotation.y=steer*.06;return amp>0&&false}};
+  // set every arm and spring in place before the first section asks where they are
+  api.pose(0,{value:50});return api}

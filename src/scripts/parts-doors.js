@@ -39,7 +39,7 @@ export default function({kit,name,split,pieces,car}){const {put,box,cyl,tube,bar
   put('inner-handle',box(26,30,130,10),'alu',[850,650,330]);tube('inner-handle',[[860,650,270],[930,640,0],[960,630,-300],[975,625,-500]],6,'dark');
   put('lock-actuator',box(56,110,76,10),'orange',[960,480,-500]);bar('lock-actuator',[962,530,-510],[975,560,-535],6,'steel');
   put('keyless-entry',box(44,14,86,7),'dark',[1560,760,-330]);put('keyless-entry',box(20,18,22,4),'red',[1560,762,-310]);for(const r of[110,190,270])put('keyless-entry',new THREE.TorusGeometry(r,4,8,40,1.3).rotateX(Math.PI/2).rotateY(.65),'red',[1560-20,760,-330],[0,Math.PI,0]);
-  put('child-lock',cyl(16,20,'z'),'white',[985,470,-585]);put('child-lock',box(8,26,8,2),'red',[985,470,-598]);
+  put('child-lock',cyl(15,20,'z'),'white',[966,562,-594]);put('child-lock',box(7,24,8,2),'red',[966,562,-606]);
   put('manual-release',box(24,18,90,6),'yellow',[846,520,200]);tube('manual-release',[[858,520,160],[930,530,-60],[960,575,-320],[975,592,-500]],6,'yellow');
   const inner=[...['door-hinges','door-check','impact-beam','window-regulator','window-switch','weatherstrip','door-seals','door-speaker','door-wiring']];
   const redMat=new THREE.MeshPhysicalMaterial({color:0xb8141a,metalness:.1,roughness:.35,clearcoat:1,side:THREE.DoubleSide});let red=false;

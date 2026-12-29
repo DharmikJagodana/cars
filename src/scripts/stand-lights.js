@@ -33,7 +33,7 @@ const signal=(f,o={})=>async k=>{const n=await night(k,{road:o.road||[-4300,2700
 const X={
   'low-beam':async k=>{await ahead(3000,1150,{cut:1,h:300,tilt:.16,b:.85})(k);return{angle:[58,24],box:AHEAD,notes:{'Bright close by':[0,20,3300],'Dark further away':[0,20,5900]}}},
   'high-beam':async k=>{await ahead(4400,1500,{h:420,tilt:.04,b:.98})(k);return{angle:[58,24],box:AHEAD,notes:{'Reaches far down the road':[0,20,5600]}}},
-  drl:async k=>{const n=await night(k,{road:[-2700,3000]});n.on(n.L.frontLow,0xffffff);for(const s of[-1,1])shine([s*759,576,1960],0xffffff,420,n.g);return{angle:[30,10],box:[[-1050,100,700],[1050,1500,2300]],notes:{'Small white lights, on by day':[759,596,1932]}}},
+  drl:async k=>{const n=await night(k,{road:[-2700,3000]});n.on(n.L.frontLow,0xffffff);for(const s of[-1,1])shine([s*775,580,2060],0xffffff,520,n.g);return{angle:[30,10],box:[[-1050,100,700],[1050,1500,2300]],notes:{'Small white lights, on by day':[759,596,1932]}}},
   'matrix-led':async k=>{const n=await night(k,{road:[-2700,7600]});n.on(n.L.front,0xffffff);for(const s of[-1,1])shine([s*LX,LY,LZ+40],WHITE,800,n.g);const o=k.group([0,0,5900]),a=[],N=9;await car(new Proxy(k,{get:(t,p)=>p==='put'?(i,g,m,q,r,par)=>t.put(i,g,m,q,r,par||o):p==='group'?(q,par)=>t.group(q,par||o):t[p]}),'hatchback');
     for(let i=0;i<N;i++){const t=(i-(N-1)/2)*.115,m=pool(k,0,2000,5000,300,WHITE,{a:.95}),g=k.group([0,0,2000]);g.rotation.y=t;m.position.set(0,14+i*.4,2500);g.add(m);a.push([m,t])}
     return{angle:[36,38],box:[[-1700,0,-2000],[1700,1500,7400]],notes:{'Dark gap around the other car':()=>V(o.position.x,1550,5600)},pose(t){const x=Math.sin(t*.6)*1050;o.position.x=x;const q=Math.atan2(x,3300);for(const [m,b]of a)m.visible=Math.abs(b-q)>.2}}},

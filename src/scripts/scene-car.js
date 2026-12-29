@@ -13,7 +13,7 @@ export const buildScene=topic=>async({scene,onProgress})=>{
   for(const e of list){const {area,mat,m,wheel}=e;m.material=model.mats[mat];m.userData={part:e.ids?.[0],ids:e.ids||[],area,mat,wheel,ghost:area==='wheel'||GHOST.test(area+'__'+mat)&&!/trim|under/.test(mat)&&!(area==='cabin')&&(mat!=='glass'||area==='shell'),noFrame:true};if(mat==='glass')m.renderOrder=3}
   const meshes=[...list.map(e=>e.m),...kit.meshes],sec=st=>T.sections[st.section||'overview']||T.sections.overview,ids=st=>st.ids||[];
   let sway=0;
-  return{meshes,flows:kit.flows,anchors:kit.anchors,size:3600,floor:0,fov:26,ghost:[.55,.42],pickSize:T.pickSize||.24,alsoDrawn:T.alsoDrawn,
+  return{meshes,flows:kit.flows,anchors:kit.anchors,size:3600,floor:0,fov:26,ghost:[.55,.42],pickSize:T.pickSize||.24,alsoDrawn:T.alsoDrawn,placed:T.placed,
     controlFor:st=>sec(st).control||null,
     enter:(st,p)=>T.enter?.(st,p),
     look(m,st,p){const u=m.userData,c=sec(st),shown=c.show?!!p&&u.ids.includes(p)||c.show.some(i=>u.ids.includes(i)):u.ids.some(i=>st.set.has(i)),cov=c.cover?.some(i=>u.ids.includes(i));

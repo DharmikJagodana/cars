@@ -16,10 +16,10 @@ export default function({kit,model}){const {put,box,cyl,tube,gear,group,both,rin
   const g1=group([170,384,-1316]);put('reduction-gear',gear(34,30,14,'x',7),'brass',null,null,g1);const g2=group([170,300,-1180]);put('reduction-gear',gear(120,28,44,'x',7),'steel',null,null,g2);put('reduction-gear',box(30,330,380,60),'clear',[205,340,-1250]);
   const ax=[1,-1].map(s=>{const g=group([0,384,-1316]);put('',cyl(17,700,'x'),'steel',[s*520,0,0],null,g);put('',box(14,24,8,2),'red',[s*420,17,0],null,g);return g});
   put('inverter',box(420,110,320,14),'alu',[-40,610,-1290]);put('inverter',box(380,14,280,5),'dark',[-40,672,-1290]);for(const z of[-60,0,60])put('inverter',cyl(12,90),'orange',[-160,570,-1290+z]);
-  tube('drive-cooling',[[-240,600,-1200],[-420,480,-1100],[-560,300,-960],[-640,150,-860]],14,'blue');tube('drive-cooling',[[-190,300,-1300],[-420,260,-1180],[-600,170,-960]],14,'blue');
+  tube('drive-cooling',[[-240,600,-1200],[-420,480,-1100],[-560,300,-960],[-640,150,-860]],14,'blue');tube('drive-cooling',[[-190,300,-1300],[-420,260,-1180],[-600,170,-960],[-634,150,-885]],14,'blue');
   put('drive-cooling',box(70,150,60,10),'blue',[-640,170,-860]);
   // orange lines
-  const c1=tube('hv-cables',[[-140,300,860],[-140,330,980],[-300,430,1180]],15,'orange'),c2=tube('hv-cables',[[-60,300,-840],[-60,330,-960],[-120,460,-1060],[-120,600,-1130]],17,'orange'),c2b=tube('hv-cables',[[20,300,-840],[20,330,-960],[-20,460,-1060],[-20,600,-1130]],17,'orange');
+  const c1=tube('hv-cables',[[-140,300,860],[-140,330,980],[-300,430,1180]],15,'orange'),c2=tube(['hv-cables','motor-feed'],[[-60,300,-840],[-60,330,-960],[-120,460,-1060],[-120,600,-1130]],17,'orange'),c2b=tube(['hv-cables','motor-feed'],[[20,300,-840],[20,330,-960],[-20,460,-1060],[-20,600,-1130]],17,'orange');
   put('hv-junction',box(260,110,200,12),'orange',[-330,470,1270]);const c3=tube('hv-cables',[[-210,470,1290],[0,440,1330],[150,450,1310]],13,'orange');const c4=tube('hv-cables',[[-440,480,1230],[-700,560,700],[-820,640,200],[-880,600,-500],[-900,640,-980]],14,'orange');
   put('onboard-charger',box(300,100,230,12),'alu',[290,450,1300]);for(let i=0;i<8;i++)put('onboard-charger',box(280,16,6,2),'alu',[290,508,1210+i*26]);put('dc-dc',box(180,80,170,10),'blue',[230,330,1320]);const c5=tube('hv-cables',[[-210,440,1250],[0,350,1280],[140,335,1300]],11,'orange');
   put('charge-port',cyl(70,40,'x'),'dark',[-1070,700,-1000]);for(const [y,z]of[[25,-20],[25,20],[-5,-28],[-5,28],[-5,0],[-32,-14],[-32,14]])put('charge-port',cyl(8,12,'x'),'brass',[-1093,700+y,-1000+z]);tube('charge-port',[[-1050,700,-1000],[-960,680,-1000],[-900,640,-980]],16,'orange');
@@ -27,15 +27,15 @@ export default function({kit,model}){const {put,box,cyl,tube,gear,group,both,rin
   const plugAC=tube('ac-charging',[[-1070,700,-1000],[-900,640,-980],[-820,640,200],[-700,560,700],[-330,470,1240],[290,450,1300]],9,'yellow'),plugDC=tube('dc-charging',[[-1070,690,-990],[-900,620,-970],[-840,560,-600],[-780,320,-300],[-700,230,-100]],13,'red');
   put('low-voltage-battery',box(240,170,170,12),'black',[560,420,1700]);put('low-voltage-battery',box(244,24,174,6),'dark',[560,512,1700]);put('low-voltage-battery',cyl(12,24),'red',[490,534,1700]);put('low-voltage-battery',cyl(12,24),'steel',[630,534,1700]);const c6=tube('dc-dc',[[320,340,1330],[430,420,1500],[490,560,1640],[490,545,1700]],10,'red');
   tube('interlock',[[-260,540,1200],[-60,560,1230],[260,520,1240],[330,250,900],[200,290,-700],[60,700,-1180],[-160,700,-1180],[-260,300,-800],[-330,320,700],[-260,540,1200]],5,'yellow',undefined,{closed:true});
-  put('insulation-monitor',box(110,40,90,8),'green',[-420,290,700]);tube('insulation-monitor',[[-420,275,660],[-600,200,600],[-770,190,560]],6,'green');
+  put('insulation-monitor',box(110,40,90,8),'green',[-420,290,700]);tube('insulation-monitor',[[-420,275,660],[-600,200,600],[-770,190,560]],6,'green');put('insulation-monitor',cyl(18,10),'steel',[-770,190,560]);
   const E=c=>c.userData.curve,B=['motor','high-voltage','overview'];
-  flow([...B,'battery'],E(c2),'hv',{speed:520,gap:120,r:21});flow(B,E(c2b),'hv',{speed:520,gap:120,r:21});flow(['high-voltage'],E(c1),'hv',{speed:420,gap:110,r:20});flow(['high-voltage'],E(c5),'hv',{speed:420,gap:110,r:16});flow(['high-voltage'],E(c6),'amp',{speed:380,gap:110,r:16});
+  flow(B,E(c2),'hv',{speed:520,gap:120,r:21});flow(B,E(c2b),'hv',{speed:520,gap:120,r:21});flow(['high-voltage'],E(c1),'hv',{speed:420,gap:110,r:20});flow(['high-voltage'],E(c5),'hv',{speed:420,gap:110,r:16});flow(['high-voltage'],E(c6),'amp',{speed:380,gap:110,r:16});
   flow(['charging'],E(plugAC),'amp',{speed:360,gap:170,r:20,only:['ac-charging','onboard-charger']});flow(['charging'],E(plugDC),'hv',{speed:900,gap:100,r:24,only:['dc-charging']});for(let j=0;j<3;j++){const x=-480+j*480;flow(['battery'],[[x-120,150,860],[x-120,150,-760],[x+120,150,-760],[x+120,150,860]],'warmup',{speed:300,gap:200,r:22,only:['battery-cooling']})}
   for(const m of kit.meshes)if(m.userData.ids.includes('stator')||m.userData.ids[0]===D)m.userData.ids.push('drive-cooling_');
   let last=0,a=0;
   return{pickSize:.22,link:x=>x[0],
     enter(st,p){lid.userData.ids=!st.section||p&&p!==BP?[]:[BP]},
     sections:{overview:{show:[BP,'battery-modules','drive-motor','inverter','hv-cables','hv-junction','charge-port','onboard-charger','low-voltage-battery','reduction-gear',''],angle:[142,30]},
-      battery:{angle:[38,34],bounds:{[SK]:[[-1100,0,-1700],[1100,800,1900]]},angles:{'battery-cooling':[40,-24]}},motor:{angle:[-138,22],bounds:{'drive-motor':[[-330,160,-1560],[300,720,-1050]]}},
-      charging:{angle:[-128,26],show:['charge-port','onboard-charger','ac-charging','dc-charging','charge-plugs'],context:['battery-pack']},'high-voltage':{angle:[40,34],context:['battery-pack','inverter','drive-motor']}},
+      battery:{angle:[38,34],bounds:{[SK]:[[-1100,0,-1700],[1100,800,1900]]},angles:{'battery-cooling':[40,-24]}},motor:{angle:[-138,22],context:['motor-feed','battery-pack'],bounds:{'drive-motor':[[-330,160,-1560],[300,720,-1050]]}},
+      charging:{angle:[-128,26],show:['charge-port','onboard-charger','ac-charging','dc-charging','charge-plugs'],context:['battery-pack']},'high-voltage':{angle:[40,34],context:['battery-pack','inverter','drive-motor','charge-port']}},
     pose(t){const dt=Math.max(0,Math.min(.1,t-last));last=t;a+=dt*3;rot.rotation.x=a;g1.rotation.x=a;g2.rotation.x=-a*34/120;const w=a*34/120*.6;ax.forEach(g=>g.rotation.x=w);model.wheels.forEach(m=>m.g.rotation.x=w);return false}}}

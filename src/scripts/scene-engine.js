@@ -6,6 +6,8 @@ import {systems,extra} from '../data/engine-parts.mjs';
 const ANGLE={engine:[-52,22],crank:[40,8],valves:[38,20],timing:[22,8],air:[-34,20],fuel:[-140,22],spark:[32,30],exhaust:[128,14],cooling:[-58,20],oil:[-38,-4],electric:[104,36],control:[60,28],cycle:[9,3]};
 const INSIDE=new Set(['crankshaft','pistons','piston-rings','wrist-pin','connecting-rods','rod-bearings','main-bearings','cylinder-liner','water-jacket','intake-valves','exhaust-valves','tappets','valve-springs','camshafts','timing-chain','timing-sprockets','timing-tensioner','engine-oil','oil-pump','oil-pickup','oil-galleries','flywheel','fuel-injectors','fuel-rail','battery-cells','spark-plugs']);
 const SKIN=new Set(['engine-block','cylinder-head','oil-pan','valve-cover','timing-cover','flywheel-housing','intake-manifold','head-gasket']);
+// Systems deep in the engine: only the castings stay as a ghost, so belts, pipes and wires do not cross the view.
+const DENSE=new Set(['crank','valves','timing','spark','oil']);
 const CYCLE=new Set(['c1','c1v','k1','k1f','sec']);
 const COVER={exhaust:['exhaust-pipe','downpipe'],valves:['cylinder-head','valve-cover'],timing:['timing-cover'],crank:['engine-block','cylinder-liner','flywheel-housing'],oil:['oil-pan','engine-block','valve-cover'],electric:['flywheel'],air:['intake-manifold','intake-duct'],fuel:['fuel-tank'],cooling:['expansion-tank','radiator-hoses']};
 
@@ -22,6 +24,7 @@ export async function buildScene({scene}){
       else if(st.inside)look=INSIDE.has(id)&&id!=='water-jacket'&&id!=='battery-cells'?'solid':SKIN.has(id)?'near':'far';
       else look=INSIDE.has(id)?'hide':'solid';
       if(look==='far'&&!st.inside&&INSIDE.has(id)&&id!=='crankshaft')look='hide';
+      if(look==='far'&&DENSE.has(md)&&!SKIN.has(id))look='hide';
       if(look==='solid'&&!pick&&COVER[md]?.includes(id))look='cover';
       if((id==='radiator'&&m.userData.many>20||id==='battery-cells')&&(look==='far'||look==='near'))look='hide';
       return look},
@@ -34,7 +37,7 @@ export async function buildScene({scene}){
     strokes:()=>['Intake','Compression','Power','Exhaust'],
     hush(){E.pose(th,{power:0,section:0})},
     pose(t,st,pick){const md=mode(st);E.root.rotation.z=md==='cycle'?-30*K.RAD:0;E.root.updateMatrixWorld(true);
-      E.pose(th,{power:md==='crank'||md==='spark'||(md==='engine'&&st.inside&&!st.part)?1:0,section:md==='cycle'?1:0});
+      E.pose(th,{power:pick&&pick!=='pistons'&&pick!=='spark-plugs'?0:md==='crank'||md==='spark'||(md==='engine'&&st.inside&&!st.part)?1:0,section:md==='cycle'?1:0});
       for(const s of X.spin)s.o.rotation.z=s.ratio?-th*K.RAD*s.ratio:-flow*s.speed;X.plate.rotation.x=.25+.9*(st.value-2)/118;
       if(md==='cycle'){const psi=K.phase(th,1);strokes=psi>=540?1:psi>=360?0:psi>=180?3:2;st.onStroke?.(strokes)}}}
 }
