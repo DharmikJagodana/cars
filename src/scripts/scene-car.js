@@ -1,16 +1,16 @@
 // The see-through car on the shared stage. Each topic adds its own parts from parts-*.js and says how its sections look.
 import * as THREE from 'three';
-import {loadCar,splitPiece,GHOST} from './car-model.js';
+import {loadCar,splitPiece,isSkin} from './car-model.js';
 import {makeKit} from './kit.js';
 const TOPICS={doors:()=>import('./parts-doors.js'),body:()=>import('./parts-body.js'),drivetrain:()=>import('./parts-drivetrain.js'),suspension:()=>import('./parts-suspension.js'),'wheels-and-brakes':()=>import('./parts-wheels.js'),lights:()=>import('./parts-lights.js'),'electric-cars':()=>import('./parts-electric.js')};
 export const buildScene=topic=>async({scene,onProgress})=>{
   const [{default:make},model]=await Promise.all([TOPICS[topic](),loadCar(onProgress)]),{car}=model;let {list}=model;scene.add(car);
-  const root=new THREE.Group();scene.add(root);const kit=makeKit(root),pieces=(a,m)=>list.filter(e=>e.area===a&&(!m||e.mat===m));
+  const root=new THREE.Group();scene.add(root);const kit=makeKit(root),fits=(k,v)=>k instanceof RegExp?k.test(v):k===v,pieces=(a,m)=>list.filter(e=>fits(a,e.area)&&(!m||fits(m,e.mat)));
   // tell a piece of the body which parts it stands for
   const name=(a,m,ids)=>{for(const e of pieces(a,m))e.ids=[].concat(ids)};
   const split=(a,m,fn)=>{for(const e of pieces(a,m)){const out=splitPiece(e,fn);for(const o of out)o.ids=o.key?[].concat(o.key.split(',')):undefined;list=list.filter(x=>x!==e).concat(out)}};
   const T=make({kit,model,name,split,pieces,car});
-  for(const e of list){const {area,mat,m,wheel}=e;m.material=model.mats[mat];m.userData={part:e.ids?.[0],ids:e.ids||[],area,mat,wheel,ghost:area==='wheel'||GHOST.test(area+'__'+mat)&&!/trim|under/.test(mat)&&!(area==='cabin')&&(mat!=='glass'||area==='shell'),noFrame:true};if(mat==='glass')m.renderOrder=3}
+  for(const e of list){const {area,mat,m,wheel}=e;m.material=model.mats[mat];m.userData={part:e.ids?.[0],ids:e.ids||[],area,mat,mat0:mat,wheel,ghost:!e.hide&&(area==='wheel'||area==='seats'||area==='steer'||isSkin(area,mat)&&(mat==='paint'||/^(roof|spoiler)$/.test(area)||/^(bumperF|tailgate)__gloss|^windscreen__glass/.test(area+'__'+mat))),noFrame:true};if(/glass|lens/.test(mat))m.renderOrder=3}
   const meshes=[...list.map(e=>e.m),...kit.meshes],sec=st=>T.sections[st.section||'overview']||T.sections.overview,ids=st=>st.ids||[];
   let sway=0;
   return{meshes,flows:kit.flows,anchors:kit.anchors,size:3600,floor:0,fov:26,ghost:[.55,.42],pickSize:T.pickSize||.24,alsoDrawn:T.alsoDrawn,placed:T.placed,
@@ -26,8 +26,9 @@ export const buildScene=topic=>async({scene,onProgress})=>{
     idOf(m,st){const a=m.userData.ids;return a.find(i=>st.set.has(i))||(T.link?.(a)??a[0])},
     plainPick:st=>!!sec(st).plain,
     flowOn:(d,st,p)=>d.sys.includes(st.section||'overview')&&(!d.only||!p||d.only.includes(p)),
-    bounds(st,p){const c=sec(st);if(p&&c.wideOpen)return[[-1150,0,-1900],[1150,/gull|falcon|scissor|synchro|butter/.test(p)?1900:1150,2380]];if(!p&&c.frame)return c.frame;if(p&&c.bounds?.[p])return c.bounds[p];if((!p||c.wide)&&(c.paint||c.whole))return[[-1150,0,-1900],[1150,1150,2380]];if(p&&c.paint&&!c.near)return[[-1150,0,-1900],[1150,1150,2380]]},
+    bounds(st,p){const c=sec(st);if(p&&c.wideOpen)return[[-1700,0,-1900],[1700,/falcon/.test(p)?2400:1720,2300]];if(!p&&c.frame)return c.frame;if(p&&c.bounds?.[p])return c.bounds[p];if((!p||c.wide)&&(c.paint||c.whole))return[[-1150,0,-1900],[1150,1720,2300]];if(p&&c.paint&&!c.near)return[[-1150,0,-1900],[1150,1720,2300]]},
     angle(st,p){const c=sec(st);return(p&&c.angles?.[p])||c.angle},labels:st=>sec(st).noLabels?[]:st.keys||[],
+    quiet:st=>!!sec(st).noLabels,
     moves:st=>sec(st).still!==true,
     tick(dt){sway+=dt},seek(t){sway=t},
     pose(t,st,p){return T.pose?.(sway,st,p,sec(st))}}}

@@ -1,13 +1,13 @@
 ---
 // The 3D stage: a still picture first, then the live model. Without 3D the picture stays and the text still works.
-import drawn from '../data/drawn.json';import {parts} from '../data/topics.mjs';
+import site from '../site.config.mjs';import drawn from '../data/drawn.json';import {parts} from '../data/topics.mjs';
 const {topic,section=null,alt}=Astro.props;const id=section?`${topic.id}-${section.slug}`:topic.id;
 const list=section?section.parts:[],own=list.map(p=>p.id),ids=section?[...own,...(section.also||[])]:topic.sections.flatMap(s=>s.parts.map(p=>p.id));
 const data={topic:topic.id,own:section?own:ids,section:section?.id||'',alone:!!section?.alone,keys:(section?.key||[]).filter(k=>own.includes(k)).slice(0,4),ids,pages:section?null:topic.sections.filter(s=>!s.drawings&&!['types','gearboxes'].includes(s.id)).map(s=>({n:s.name,u:s.url,k:s.key})),names:Object.fromEntries(ids.map(i=>[i,parts.get(i).name])),urls:Object.fromEntries((section?[]:ids).map(i=>[i,parts.get(i).url])),drawn:drawn[id]||[]};
 ---
 <figure class="stage" id="stage" data-stage={JSON.stringify(data)} aria-label={`3D model: ${section?.name||topic.name}`}>
   <div class="view" id="view">
-    <picture id="still"><source media="(prefers-color-scheme: dark)" srcset={`/img/stage/${id}-dark.webp`}><img src={`/img/stage/${id}.webp`} alt={alt} width="1200" height="900" fetchpriority="high" decoding="async"></picture>
+    <picture id="still"><source media="(prefers-color-scheme: dark)" srcset={`/img/${site.files}/stage/${id}-dark.webp`}><img src={`/img/${site.files}/stage/${id}.webp`} alt={alt} width="1200" height="900" fetchpriority="high" decoding="async"></picture>
     <div id="strokes" class="strokes" hidden></div>
     <div id="tags" class="tags"></div>
     <button id="start" class="start" type="button" hidden>Turn it in 3D</button>

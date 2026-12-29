@@ -3,7 +3,7 @@ import '@fontsource/barlow/latin-400.css';import '@fontsource/barlow/latin-500.c
 import '../styles/site.css';
 import f1 from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';import f2 from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
 import site from '../site.config.mjs';import {topics} from '../data/topics.mjs';
-const {title,desc,topic=null,image='/og/home.jpg',imageAlt='A see-through car with its engine showing',type='article',crumbs=[],ld=[],noindex=false,bodyClass=''}=Astro.props;
+const {title,desc,topic=null,image=`/og/${site.files}/home.jpg`,imageAlt='A see-through car with its seats and engine showing',type='article',crumbs=[],ld=[],noindex=false,bodyClass=''}=Astro.props;
 const abs=p=>new URL(p,Astro.site).href,url=abs(Astro.url.pathname),full=title.includes(site.name)||title.length>52?title:`${title} | ${site.name}`;
 const org={'@type':'Organization','@id':abs('/#org'),name:site.name,url:abs('/'),logo:{'@type':'ImageObject',url:abs('/icon-512.png'),width:512,height:512}};
 const graph=[{'@type':'WebSite','@id':abs('/#site'),url:abs('/'),name:site.name,description:site.description,inLanguage:'en-GB',publisher:{'@id':org['@id']}},org,

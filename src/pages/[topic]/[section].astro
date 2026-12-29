@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';import Stage from '../../components/
 import {topics} from '../../data/topics.mjs';import {figureKey} from '../../data/figures.mjs';import {shortFor} from '../../data/short.mjs';import drawn from '../../data/drawn.json';import site from '../../site.config.mjs';
 export function getStaticPaths(){return topics.flatMap(t=>t.sections.map(s=>({params:{topic:t.id,section:s.slug},props:{id:s.id,topicId:t.id}})))}
 const topic=topics.find(t=>t.id===Astro.props.topicId),section=topic.sections.find(s=>s.id===Astro.props.id);
-const crumbs=[{name:topic.name,url:topic.url},{name:section.name,url:section.url}],abs=p=>new URL(p,Astro.site).href,url=abs(section.url),og=`/og/${topic.id}-${section.slug}.jpg`;
+const crumbs=[{name:topic.name,url:topic.url},{name:section.name,url:section.url}],abs=p=>new URL(p,Astro.site).href,url=abs(section.url),og=`/og/${site.files}/${topic.id}-${section.slug}.jpg`;
 const kinds=section.drawings||section.id==='types'||section.id==='gearboxes';
 // the parts that matter most come first, and the rest wait behind one button
 const seen=drawn[`${topic.id}-${section.slug}`]||[],rank=p=>(section.key.includes(p.id)?0:2)+(seen.includes(p.id)?0:1),sorted=section.drawings?section.parts:[...section.parts].sort((a,b)=>rank(a)-rank(b)),n=Math.max(4,Math.min(6,section.key.length)),cut=section.drawings||sorted.length<=n+2?sorted.length:n,first=sorted.slice(0,cut),more=sorted.slice(cut);

@@ -1,20 +1,26 @@
-// Loads the car body and sorts it into named pieces. The model is "Car Concept" (see the About page for its credit).
+// Loads the car and sorts it into named pieces: a small five-door hatchback with the steering wheel on the right.
+// Lengths in mm, y up, +z is the front, +x the car's left. A piece is called area__material.
 import * as THREE from 'three';
+import site from '../site.config.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-export const WHEELS=[[984,-1316,0],[-984,-1316,1],[984,1484,0],[-984,1484,1]];       // x, z, right-hand side
-const PAINT={paint:[0xf3f1ea,.05,.34,1],black:[0x17181a,.2,.3,1],under:[0x1d1e20,.2,.7],trim:[0x222326,.1,.75],seat:[0x8f1216,.05,.6],seat2:[0x2c2d30,.05,.7],metal:[0xc9ccd0,.95,.28],signal:[0xf08a1c,.1,.3],brakelight:[0xd3121a,.1,.25],headlight:[0xffffff,.1,.15],rim:[0xb9bdc3,.95,.3],caliper:[0xc4161c,.2,.4],tyre:[0x18191a,0,.88]};
-export const GHOST=/^(shell|cabin|rear|hood|door[LR])__(paint|black|under|trim|glass|metal|headlight|signal|brakelight)$/;
+export const WHEEL_Y=363,WHEELS=[[814,-1316,0],[-814,-1316,1],[814,1484,0],[-814,1484,1]];       // x, z, right-hand side
+const PAINT={paint:[0xf3f1ea,.05,.34,1],black:[0x1b1c1f,.15,.45],gloss:[0x121315,.2,.2,1],under:[0x1d1e20,.2,.7],dark:[0x2a2c30,.05,.7],trim:[0x303237,.05,.75],trim2:[0x85868a,0,.9],seat:[0xd6cab4,0,.85],seat2:[0x6f6a63,0,.9],wood:[0xa9784a,.05,.5],floor:[0x3a3c40,0,.95],screen:[0x0b1016,.3,.12,1],metal:[0xc9ccd0,.95,.28],signal:[0xd3121a,.1,.3],tail:[0xd3121a,.1,.25],headlight:[0xffffff,.1,.15],rim:[0xb9bdc3,.9,.32],tyre:[0x1b1c1e,0,.88]};
+const OUT=/^(door..|bonnet|wings|bumper.|quarter|tailgate|spoiler|roof|windscreen|sills|diffuser|under|lamp.|mirror.|cowl|frame)$/;
+// the outer skin turns to glass in the see-through views; the cabin does not
+export const isSkin=(area,mat)=>OUT.test(area)&&!/^(trim2?|seat)$/.test(mat);
 export async function loadCar(onProgress){
   // the address is set by the page, because the preview build stores the model in another form
-  const url=document.documentElement.dataset.car||'/models/car.glb',r=await fetch(url);if(!r.ok)throw Error('car model: '+r.status);const read=r.body.getReader(),bits=[];let loaded=0;for(;;){const {done,value}=await read.read();if(done)break;bits.push(value);loaded+=value.length;onProgress?.(loaded)}
+  const url=document.documentElement.dataset.car||`/models/${site.files}/hatch-car.glb`,r=await fetch(url);if(!r.ok)throw Error('car model: '+r.status);const read=r.body.getReader(),bits=[];let loaded=0;for(;;){const {done,value}=await read.read();if(done)break;bits.push(value);loaded+=value.length;onProgress?.(loaded)}
   let raw;if(url.endsWith('.json')){const bin=atob(JSON.parse(await new Blob(bits).text()).glb);raw=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)raw[i]=bin.charCodeAt(i);raw=raw.buffer}else raw=await new Blob(bits).arrayBuffer();
   const gltf=await new GLTFLoader().parseAsync(raw,'');gltf.scene.updateMatrixWorld(true);const car=new THREE.Group(),list=[],wheels=[];
   gltf.scene.traverse(o=>{if(!o.isMesh)return;const [area,mat]=o.name.split('__'),geo=o.geometry;
-    if(area==='wheel')WHEELS.forEach(([x,z,r],i)=>{if(!wheels[i]){const g=new THREE.Group();g.position.set(x,384,z);const spin=new THREE.Group();if(r)spin.rotation.y=Math.PI;g.add(spin);car.add(g);wheels[i]={g,spin}}
+    if(area==='wheel')WHEELS.forEach(([x,z,r],i)=>{if(!wheels[i]){const g=new THREE.Group();g.position.set(x,WHEEL_Y,z);const spin=new THREE.Group();if(r)spin.rotation.y=Math.PI;g.add(spin);car.add(g);wheels[i]={g,spin}}
       const m=new THREE.Mesh(geo,null);m.applyMatrix4(o.matrixWorld);wheels[i].spin.add(m);list.push({area,mat,m,wheel:i})});
     else{const m=new THREE.Mesh(geo,null);m.applyMatrix4(o.matrixWorld);car.add(m);list.push({area,mat,m})}});
   const mats={};for(const k in PAINT){const [color,metalness,roughness,coat]=PAINT[k];mats[k]=new THREE.MeshPhysicalMaterial({color,metalness,roughness,clearcoat:coat||0,clearcoatRoughness:.08,side:THREE.DoubleSide})}
   mats.glass=new THREE.MeshPhysicalMaterial({color:0x0c1114,metalness:0,roughness:.05,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false});
+  mats.amber=new THREE.MeshPhysicalMaterial({color:0xf08a1c,roughness:.3,side:THREE.DoubleSide});
+  mats.lens=new THREE.MeshPhysicalMaterial({color:0xe6ebee,metalness:0,roughness:.12,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false});
   return{car,list,mats,wheels}}
 // cut one piece of the body into several: name(x,y,z) says which part a point belongs to.
 // Triangles that cross a border are halved until they are small, so the border comes out smooth.

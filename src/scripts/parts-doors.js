@@ -1,26 +1,23 @@
-// Doors: ten ways to open the same door, and what is inside it.
+// Doors: a front door that opens, folding rear doors, and what is inside a door.
 import * as THREE from 'three';
 const R=Math.PI/180;
-export default function({kit,name,split,pieces,car}){const {put,box,cyl,tube,bar,V}=kit;
-  const KINDS=['conventional','rear-hinged','sliding','gullwing','falcon','scissor','butterfly','synchro-helix','swan'];
-  // cut the doors along the belt line, so the falcon door can fold there
-  const glassy=/glass/;for(const d of['doorL','doorR'])for(const m of['paint','black','under','trim','metal','seat','glass'])split(d,m,(x,y)=>y>880&&!/metal|seat/.test(m)?'up':'low');
-  const doors=[];for(const [side,area]of[[1,'doorL'],[-1,'doorR']]){const up=new THREE.Group(),low=new THREE.Group();car.add(up,low);for(const e of pieces(area)){(e.key==='up'?up:low).add(e.m);const L=side>0;
-      e.ids=[...(L?{paint:['door-shell'],black:['door-shell'],under:['door-shell'],glass:['door-glass'],trim:['door-trim'],seat:['door-trim'],metal:['door-mirror']}[e.mat]:[]),...KINDS];
-      if(e.mat==='paint'){e.red=true}}up.matrixAutoUpdate=low.matrixAutoUpdate=false;doors.push({side,up,low})}
-  const M=new THREE.Matrix4(),A=new THREE.Matrix4(),B=new THREE.Matrix4();
-  const about=(p,...ms)=>{const m=new THREE.Matrix4().makeTranslation(...p);for(const x of ms)m.multiply(x);return m.multiply(new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]))};
-  const rx=a=>new THREE.Matrix4().makeRotationX(a*R),ry=a=>new THREE.Matrix4().makeRotationY(a*R),rz=a=>new THREE.Matrix4().makeRotationZ(a*R),tr=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),lerp=(a,b,t)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
-  // the movement of the left door, from shut (t=0) to open (t=1); the right one is its mirror image
-  const F=[1070,560,930];
-  const move={conventional:t=>about(F,ry(-62*t)),'rear-hinged':t=>about([1040,560,-560],ry(66*t)),swan:t=>about(F,rz(13*t),ry(-60*t)),
-    sliding:t=>tr(150*lerp(0,.25,t),0,-1330*lerp(.2,1,t)),scissor:t=>about([1040,480,900],rx(68*t)),butterfly:t=>about([1000,620,930],ry(-30*t),rz(16*t),rx(58*t)),
-    'synchro-helix':t=>tr(250*lerp(0,.45,t),0,0).multiply(about([1050,470,860],rx(84*lerp(.3,1,t)))),gullwing:t=>about([690,1120,0],rz(88*t))};
-  let cur=null,shown=-1;
-  const pose=(kind,t)=>{for(const d of doors){let up,low;if(kind==='falcon'){up=about([690,1120,0],rz(64*t));low=up.clone().multiply(about([945,890,0],rz(-58*Math.sin(Math.PI*Math.min(1,t*.62)))))}else up=low=move[kind](t);
-      if(d.side<0){const mir=new THREE.Matrix4().makeScale(-1,1,1);up=mir.clone().multiply(up).multiply(mir);low=mir.clone().multiply(low).multiply(mir)}
+export default function({kit,name,split,pieces,car}){const {box,cyl,V}=kit;
+  // the rear doors are cut along the belt line, because a falcon door folds there
+  for(const d of['doorRL','doorRR'])for(const m of['paint','black','trim','trim2','glass'])split(d,m,(x,y)=>y>1172?'up':'low');
+  const FULL=['conventional'],doors=[];
+  for(const [side,q]of[[1,'L'],[-1,'R']])for(const back of[false,true]){const up=new THREE.Group(),low=new THREE.Group();car.add(up,low);
+      for(const e of pieces(back?'doorR'+q:new RegExp(`^(doorF|mirror)${q}$`))){(e.key==='up'?up:low).add(e.m);
+        const id=e.area[0]==='m'?'door-mirror':e.mat==='glass'?'door-glass':/trim|seat/.test(e.mat)?'door-trim':'door-shell';e.ids=back?['falcon']:side>0?[id,...FULL]:[...FULL];}
+      up.matrixAutoUpdate=low.matrixAutoUpdate=false;doors.push({side,back,up,low})}
+  const about=(p,...ms)=>{const m=new THREE.Matrix4().makeTranslation(...p);for(const x of ms)m.multiply(x);return m.multiply(new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]))},ry=a=>new THREE.Matrix4().makeRotationY(a*R),rz=a=>new THREE.Matrix4().makeRotationZ(a*R),I=new THREE.Matrix4(),mir=new THREE.Matrix4().makeScale(-1,1,1);
+  // the movement of the left doors, from shut (t=0) to open (t=1); the right ones are the mirror image
+  const pose=(kind,t)=>{for(const d of doors){let up=I,low=I;if(kind==='falcon'&&d.back){up=about([620,1600,0],rz(96*t));low=up.clone().multiply(about([826,1172,0],rz(-52*Math.sin(Math.PI*t)-24*t)))}else if(kind!=='falcon'&&!d.back)up=low=about([905,700,985],ry(-64*t));
+      if(d.side<0){up=mir.clone().multiply(up).multiply(mir);low=mir.clone().multiply(low).multiply(mir)}
       d.up.matrix.copy(up);d.low.matrix.copy(low);d.up.matrixWorldNeedsUpdate=d.low.matrixWorldNeedsUpdate=true}};
-  // ---------- inside the left door ----------
+  let cur=null;
+  // ---------- inside the left front door ----------
+  // these parts were drawn for a longer, lower door: W moves each point to its place in this one
+  const W=([x,y,z])=>[x<1150?815+(x-950)*.7:955+(x-1150)*.7,410+(y-190)*1.035,990-(975-z)*.793],put=(i,g,m,p,r)=>kit.put(i,g,m,p&&W(p),r),tube=(i,q,r,m,a,o)=>kit.tube(i,q.map(W),r,m,a,o),bar=(i,a,b,r,m)=>kit.bar(i,W(a),W(b),r,m);
   const X=985;
   for(const y of[390,740]){put('door-hinges',box(70,64,70,8),'steel',[1010,y,905]);put('door-hinges',cyl(17,96),'iron',[1030,y,945]);put('door-hinges',box(60,60,50,6),'steel',[1000,y,975])}
   bar('door-check',[960,570,740],[985,570,985],13,'steel');put('door-check',box(56,54,46,8),'dark',[965,570,870]);
@@ -42,14 +39,15 @@ export default function({kit,name,split,pieces,car}){const {put,box,cyl,tube,bar
   put('child-lock',cyl(15,20,'z'),'white',[966,562,-594]);put('child-lock',box(7,24,8,2),'red',[966,562,-606]);
   put('manual-release',box(24,18,90,6),'yellow',[846,520,200]);tube('manual-release',[[858,520,160],[930,530,-60],[960,575,-320],[975,592,-500]],6,'yellow');
   const inner=[...['door-hinges','door-check','impact-beam','window-regulator','window-switch','weatherstrip','door-seals','door-speaker','door-wiring']];
-  const redMat=new THREE.MeshPhysicalMaterial({color:0xb8141a,metalness:.1,roughness:.35,clearcoat:1,side:THREE.DoubleSide});let red=false;
+  const redMat=new THREE.MeshPhysicalMaterial({color:0xb8141a,metalness:.1,roughness:.35,clearcoat:1,side:THREE.DoubleSide});let red='';
   return{pickSize:.12,
-    enter(st){const on=!st.section||st.section==='types';if(on===red)return;red=on;for(const d of doors)for(const g of[d.up,d.low])for(const m of g.children)if(m.userData.mat?.color&&m.userData.mat!==redMat&&m.userData.area&&pieces(m.userData.area).find(e=>e.m===m)?.red||m.userData.mat===redMat){m.userData.was??=m.userData.mat;m.userData.mat=on?redMat:m.userData.was}},
+    // the doors that move are painted red
+    enter(st,p){const on=!st.section||st.section==='types',w=on?(p==='falcon'?/^doorR/:/^doorF/):/^$/;if(String(w)===red)return;red=String(w);for(const e of pieces(/^door/,'paint')){const u=e.m.userData;u.was??=u.mat;u.mat=w.test(e.area)?redMat:u.was}},
     link:a=>a[0],
     sections:{overview:{paint:true,plain:true,angle:[42,16],control:{label:'How far open',min:0,max:100,value:0,text:v=>v+'%',auto:true}},
-      types:{paint:true,plain:true,noLabels:true,angle:[42,16],control:{label:'How far open',min:0,max:100,value:0,text:v=>v+'%',auto:true},angles:{sliding:[62,18],'rear-hinged':[66,18],gullwing:[34,12],falcon:[30,10]},wideOpen:true},
-      'inside-a-door':{angle:[58,14],still:true,cover:['door-shell','door-trim'],far:['door-shell','door-trim'],bounds:{'door-shell':[[840,150,-700],[1180,1110,1000]],'door-trim':[[740,150,-700],[1180,1110,1000]]},angles:{'door-trim':[-50,14],'window-switch':[-55,20],'door-speaker':[-60,8]},whole:false},
+      types:{paint:true,plain:true,noLabels:true,angle:[42,16],control:{label:'How far open',min:0,max:100,value:0,text:v=>v+'%',auto:true},angles:{falcon:[128,14]},wideOpen:true},
+      'inside-a-door':{angle:[58,14],still:true,cover:['door-shell','door-trim'],far:['door-shell','door-trim'],bounds:{'door-shell':[[660,380,-330],[1000,1660,1020]],'door-trim':[[640,380,-330],[1000,1500,1020]]},angles:{'door-trim':[-50,14],'window-switch':[-55,20],'door-speaker':[-60,8]},whole:false},
       'locks-and-safety':{angle:[122,12],still:true,context:['door-shell'],angles:{'inner-handle':[-60,14],'manual-release':[-60,14],'keyless-entry':[70,24]}}},
-    pose(t,st,p){const on=!st.section||st.section==='types',kind=on&&KINDS.includes(p)?p:'conventional';let k=0;
+    pose(t,st,p){const on=!st.section||st.section==='types',kind=on&&p==='falcon'?p:'conventional';let k=0;
       if(on){if(st.play){const c=t%5.2;k=c<1.6?c/1.6:c<3?1:c<4.4?1-(c-3)/1.4:0;k=k*k*(3-2*k);st.onAuto?.(Math.round(k*100))}else k=st.value/100}
       const key=kind+k.toFixed(4);if(key===cur)return false;cur=key;pose(kind,k);return true}}}

@@ -10,13 +10,13 @@ const pic=t=>({'wheels-and-brakes':'wheels'})[t.id]||t.id;
 <Base title={`${site.name}: every part explained in 3D`} desc={site.description} type="website" ld={ld} bodyClass="home">
 <main id="text" tabindex="-1">
   <section class="hero" aria-label="See-through car">
-    <div class="car" id="car"><picture><source media="(max-width: 700px)" srcset="/img/hero-small.webp" width="780" height="1240"><img id="hero-still" src="/img/hero.webp" alt="A car painted white at the front and see-through at the back, with its V12 engine showing" width="1600" height="900" fetchpriority="high"></picture>
+    <div class="car" id="car"><picture><source media="(max-width: 700px)" srcset={`/img/${site.files}/hero-small.webp`} width="780" height="1240"><img id="hero-still" src={`/img/${site.files}/hero.webp`} alt="A white car, see-through at the front, with its engine under the bonnet, its two front seats and its steering wheel showing" width="1600" height="900" fetchpriority="high"></picture>
       <svg aria-hidden="true"><line/><circle r="5"/></svg><a class="tag" href="/engine/" hidden>Engine</a><p class="wait" role="status"></p></div>
     <div class="say"><h1>See how a car works</h1><a class="cta" href="#topic">Pick a part of the car</a></div>
     <div class="slide"><button class="start" type="button" hidden>Turn it in 3D</button><label for="clear" hidden>Painted</label><input id="clear" type="range" min="0" max="100" value="50" aria-label="How much of the car is see-through" hidden><span hidden>See-through</span></div>
   </section>
   <section class="pick" aria-labelledby="topic"><h2 id="topic">What do you want to see?</h2>
-    <ul>{topics.map(t=><li><a href={t.url}><img src={`/img/${pic(t)}.webp`} alt="" width={t.id==='engine'?1500:720} height={t.id==='engine'?1100:360} loading="lazy" decoding="async"><h3>{t.name}</h3></a></li>)}</ul>
+    <ul>{topics.map(t=><li><a href={t.url}><img src={`/img/${site.files}/${pic(t)}.webp`} alt="" width={t.id==='engine'?1500:720} height={t.id==='engine'?1100:360} loading="lazy" decoding="async"><h3>{t.name}</h3></a></li>)}</ul>
     <p class="or">Know the name of a part? <a href="/parts/">See all parts A to Z</a></p>
   </section>
   <section class="learn wide" aria-labelledby="ask"><h2 id="ask">Quick answers</h2>{faq.map(([q,a])=><details><summary><h3>{q}</h3></summary><div><p set:html={a}/></div></details>)}</section>

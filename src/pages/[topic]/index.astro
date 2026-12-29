@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';import Stage from '../../components/Stage.astro';import {shortFor,groups} from '../../data/short.mjs';import Crumbs from '../../components/Crumbs.astro';
 import {topics} from '../../data/topics.mjs';import site from '../../site.config.mjs';
 export function getStaticPaths(){return topics.map(t=>({params:{topic:t.id},props:{id:t.id}}))}
-const topic=topics.find(t=>t.id===Astro.props.id),abs=p=>new URL(p,Astro.site).href,url=abs(topic.url),og=`/og/${topic.id}.jpg`,crumbs=[{name:topic.name,url:topic.url}],h1=topic.name,rows=(groups[topic.id]||[['',topic.sections.map(s=>s.id)]]).map(([n,ids])=>[n,ids.map(i=>topic.sections.find(s=>s.id===i))]);
+const topic=topics.find(t=>t.id===Astro.props.id),abs=p=>new URL(p,Astro.site).href,url=abs(topic.url),og=`/og/${site.files}/${topic.id}.jpg`,crumbs=[{name:topic.name,url:topic.url}],h1=topic.name,rows=(groups[topic.id]||[['',topic.sections.map(s=>s.id)]]).map(([n,ids])=>[n,ids.map(i=>topic.sections.find(s=>s.id===i))]);
 const ld=[{'@type':'CollectionPage','@id':url+'#page',name:topic.title,description:topic.desc,url,image:abs(og),inLanguage:'en-GB',dateModified:site.updated,isPartOf:{'@id':abs('/#site')},hasPart:topic.sections.map(s=>({'@type':'Article',headline:s.title,url:abs(s.url)}))}];
 ---
 <Base title={topic.title} desc={topic.desc} topic={topic.id} image={og} imageAlt={topic.title} crumbs={crumbs} ld={ld}>

@@ -88,7 +88,7 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
     if(p.count>200||m.userData.many>1){let best=1e15,k=0;const step=Math.max(1,Math.floor(p.count/1500));for(let i=0;i<p.count;i+=step){v.fromBufferAttribute(p,i);const d=v.distanceToSquared(c);if(d<best){best=d;k=i}}c.fromBufferAttribute(p,k)}
     return()=>v.copy(c).applyMatrix4(m.matrixWorld)};
   function makeLabels(){for(const l of labels){l.b.remove();l.l.remove();l.c.remove()}
-    const ids=(S.standOf?.(state)?[]:pick()?[pick()]:S.labels(state)).filter(id=>byPart.has(id)&&byPart.get(id).some(m=>m.visible));
+    const ids=(S.standOf?.(state)||S.quiet?.(state)?[]:pick()?[pick()]:S.labels(state)).filter(id=>byPart.has(id)&&byPart.get(id).some(m=>m.visible));
     labels=ids.map(id=>{const b=document.createElement('button');b.type='button';b.textContent=nameOf(id);if(state.part)b.className='on';b.onclick=()=>go(id);tags.append(b);const l=document.createElementNS(NS,'line'),c=document.createElementNS(NS,'circle');c.setAttribute('r',4);svg.append(l,c);return{id,b,l,c,at:anchorOf(id),w:b.offsetWidth,h:b.offsetHeight}});
     for(const n of S.notes?.(state)||[]){const b=document.createElement('span');b.textContent=n.text;tags.append(b);const l=document.createElementNS(NS,'line'),c=document.createElementNS(NS,'circle');c.setAttribute('r',4);svg.append(l,c);labels.push({b,l,c,at:()=>n.at(v),w:b.offsetWidth,h:b.offsetHeight})}}
   // Put each label's dot on a spot of its part that can really be seen from here. The scene is drawn once, very small,

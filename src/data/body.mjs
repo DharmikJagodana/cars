@@ -56,7 +56,7 @@ sections:[
  key:['bonnet','front-wings','bumpers','windscreen','rear-spoiler'],
  steps:['Air splits at the front bumper.','It flows over the bonnet, windscreen and roof, and under the floor.','The shape of the tail decides how cleanly it leaves.'],
  parts:[
- ['bonnet','Bonnet (hood)','Covers the space at the front.','Most hinge at the back, and a safety catch stops them flying up. On this mid-engined car there is luggage space underneath.',['front-wings','firewall']],
+ ['bonnet','Bonnet (hood)','Covers the space at the front.','Most hinge at the back, and a safety catch stops them flying up. In most cars the engine sits underneath.',['front-wings','firewall']],
  ['clamshell','Clamshell bonnet','The whole nose, wings included, tips forward.','It gives wonderful access to the engine and has few panel gaps.',['bonnet'],'Jaguar E-Type'],
  ['front-wings','Wings (fenders)','Panels over the wheels.','The front ones usually bolt on. The rear ones are part of the body, so repairs cost more.',['bonnet','wheel-arch-liners']],
  ['bumpers','Bumper covers','Soft plastic skins over the crash beam.','They spring back after a gentle knock. Parking sensors and radar often sit behind them.',['bumper-beam','parking-sensors']],

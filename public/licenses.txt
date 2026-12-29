@@ -1,13 +1,9 @@
 Third-party work used on this site
 
-Car body: "Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, CC BY 4.0
-https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
-Changes: colours, textures and logos changed or removed, panels cut apart, mechanical parts added.
-
-Other 3D models, all CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+3D models, all CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 Changes to all of them: made smaller, recoloured, number plates and most badges removed, some cut apart, stretched or reshaped.
 
-Car interior: "FREE // Honda E (Detailed Interior) 2021" by Alex Murias
+See-through car and cabin: "FREE // Honda E (Detailed Interior) 2021" by Alex Murias
 https://sketchfab.com/3d-models/free-honda-e-detailed-interior-2021-814cf3f8cfd64594b1c4f96e873c3cef
 Child seat: "Car seat" by House Doctor
 https://sketchfab.com/3d-models/car-seat-68102c6925164655ba68c21bc0f2b40a

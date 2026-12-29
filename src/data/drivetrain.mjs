@@ -7,7 +7,7 @@ sections:[
  key:['manual-gearbox'],
  steps:['In low gear a small wheel turns a large one, so force goes up and speed goes down.','As the car speeds up, taller gears take over.','In top gear the engine can turn slowly and save fuel.'],
  parts:[
- ['manual-gearbox','Manual gearbox','You choose the gear and work the clutch.','It is simple, light and efficient. In this see-through car it sits behind the engine, joined to the rear wheels.',['friction-clutch','synchros','gear-lever'],'Mazda MX-5'],
+ ['manual-gearbox','Manual gearbox','You choose the gear and work the clutch.','It is simple, light and efficient. In this see-through car it sits beside the engine and turns the front wheels.',['friction-clutch','synchros','gear-lever'],'Mazda MX-5'],
  ['torque-converter','Torque-converter automatic','A fluid coupling replaces the clutch, and planetary gears change ratio.','It creeps smoothly at a junction. Once moving, a clutch locks the fluid coupling so little energy is lost.',['planetary-gears','dual-clutch'],'BMW with ZF eight-speed'],
  ['dual-clutch','Dual-clutch gearbox','Two clutches, one for odd gears and one for even.','The next gear is already waiting, so changes are very quick. Early ones could be jerky in slow traffic.',['manual-gearbox','torque-converter'],'Volkswagen DSG'],
  ['cvt','CVT','A belt runs between two pulleys that change size.','There are no steps. The engine can stay at its best speed while the car gains pace, which some drivers find odd to listen to.',['torque-converter'],'Nissan Qashqai'],
@@ -48,7 +48,7 @@ sections:[
  ['awd','All-wheel drive','All four wheels can drive, managed by the car.','Many cars drive one axle and add the other within a fraction of a second when it slips.',['transfer-case','four-by-four'],'Audi quattro models'],
  ['four-by-four','Part-time four-wheel drive','You choose when both axles are locked together.','It is for loose ground. On dry tarmac the axles need to turn at different speeds, so locking them strains the drivetrain.',['transfer-case','off-roader','awd'],'Jeep Wrangler'],
  ['front-engine','Front engine','Engine ahead of the people.','It suits almost every kind of car, because the cabin and boot stay clear.',['fwd','rwd','mid-engine'],'Most cars'],
- ['mid-engine','Mid engine','Engine between the seats and the rear axle.','Heavy parts near the centre let the car turn quickly. The price is luggage space. The car on this site is built this way.',['supercar','rear-engine'],'Ferrari 296'],
+ ['mid-engine','Mid engine','Engine between the seats and the rear axle.','Heavy parts near the centre let the car turn quickly. The price is luggage space.',['supercar','rear-engine'],'Ferrari 296'],
  ['rear-engine','Rear engine','Engine behind the rear axle.','Grip when pulling away is excellent. The heavy tail needs careful suspension design.',['mid-engine'],'Porsche 911'],
  ['prop-shaft','Propeller shaft','A long tube that takes drive from front to rear.','Joints at each end let it move with the axle. A thump when you change between drive and reverse can mean a worn joint.',['rwd','transfer-case']],
  ['drive-shafts','Drive shafts','Short shafts from the differential to each wheel.','Constant-velocity joints let them bend and still turn smoothly.',['cv-joint','differential']],
