@@ -56,4 +56,4 @@ hybrids:'A hybrid car has both an engine and an electric motor.'};
 const types={suspension:'There are several ways to hold a wheel, from simple and cheap to complex and smooth.',doors:'Car doors are named after the way they open.'};
 export const shortFor=(topic,section)=>!section?short[topic.id]:section.id==='types'?types[topic.id]:short[section.id];
 // The engine has the most pages, so its list is split into three.
-export const groups={engine:[['How it moves',['engine-types','cycle','crank','valves','timing']],['What it needs',['air','fuel','spark','cooling','oil','exhaust']],['Electrics',['electric','control']]]};
+export const groups={engine:[['How it moves',['engine-types','cycle','crank','valves','timing']],['What it needs',['air','fuel','spark','cooling','oil','exhaust']],['Electrics',['electric','control']],['Something special',['v12-engine']]]};
