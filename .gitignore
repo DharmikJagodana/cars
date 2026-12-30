@@ -5,3 +5,5 @@ dist/
 .DS_Store
 .env*
 test-results/
+tools/car/out/
+__pycache__/

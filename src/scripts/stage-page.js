@@ -33,7 +33,7 @@ if($('xray'))$('xray').onclick=()=>{state.inside=!state.inside;view.show();sync(
 state.onWait=on=>{$('wait').textContent=on?'Loading this model…':''};state.onReady=()=>{setControl();sync()};
 function start(){return loading??=(async()=>{const wait=$('wait');$('start').hidden=true;wait.textContent='Loading the 3D model…';
   try{const only=d.alone,[{makeStage},scene,stands]=await Promise.all([import('./stage.js'),only?null:d.topic==='engine'?import('./scene-engine.js'):d.topic==='interior'?import('./scene-cabin.js'):import('./scene-car.js'),d.section?import('./stands.js'):null]);await new Promise(r=>setTimeout(r));
-    const base=only?null:d.topic==='engine'||d.topic==='interior'?scene.buildScene:scene.buildScene(d.topic),build=only?stands.buildStands(d.topic,d.section,d.own):stands?async o=>stands.withStands(await base(o),o.scene,d.own,{topic:d.topic,section:d.section}):base;
+    const base=only?null:d.topic==='engine'?o=>scene.buildScene(o,d.section==='v12-engine'?'v12':'i4'):d.topic==='interior'?scene.buildScene:scene.buildScene(d.topic),build=only?stands.buildStands(d.topic,d.section,d.own):stands?async o=>stands.withStands(await base(o),o.scene,d.own,{topic:d.topic,section:d.section}):base;
     const strip=$('strokes');
     view=await makeStage({host:$('view'),tags:$('tags'),strip,bar:null,state,go,nameOf:id=>hub.get(id)?.n||(d.own.includes(id)?d.names[id]:null),calm,
       build,onProgress:n=>wait.textContent=`Loading the 3D model, ${(n/1048576).toFixed(1)} MB`,

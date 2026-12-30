@@ -1,9 +1,10 @@
-// Loads the car and sorts it into named pieces: a small five-door hatchback with the steering wheel on the right.
+// Loads the car and sorts it into named pieces: a five-door hatchback with the steering wheel on the right.
+// It is our own design, drawn for this site and based on no real car. tools/car/ holds the drawing.
 // Lengths in mm, y up, +z is the front, +x the car's left. A piece is called area__material.
 import * as THREE from 'three';
 import {readGlb} from './glb.js';
 export const WHEEL_Y=363,WHEELS=[[814,-1316,0],[-814,-1316,1],[814,1484,0],[-814,1484,1]];       // x, z, right-hand side
-const PAINT={paint:[0xf3f1ea,.05,.34,1],black:[0x1b1c1f,.15,.45],gloss:[0x121315,.2,.2,1],under:[0x1d1e20,.2,.7],dark:[0x2a2c30,.05,.7],trim:[0x303237,.05,.75],trim2:[0x85868a,0,.9],seat:[0xd6cab4,0,.85],seat2:[0x6f6a63,0,.9],wood:[0xa9784a,.05,.5],floor:[0x3a3c40,0,.95],screen:[0x0b1016,.3,.12,1],metal:[0xc9ccd0,.95,.28],signal:[0xd3121a,.1,.3],tail:[0xd3121a,.1,.25],headlight:[0xffffff,.1,.15],rim:[0xb9bdc3,.9,.32],tyre:[0x1b1c1e,0,.88]};
+const PAINT={paint:[0xf3f1ea,.05,.34,1],black:[0x1b1c1f,.15,.45],gloss:[0x121315,.2,.2,1],under:[0x1d1e20,.2,.7],dark:[0x2a2c30,.05,.7],trim:[0x303237,.05,.75],trim2:[0x85868a,0,.9],lining:[0xd9d7d0,0,.9],seat:[0xd6cab4,0,.85],seat2:[0x6f6a63,0,.9],wood:[0xa9784a,.05,.5],floor:[0x3a3c40,0,.95],screen:[0x0b1016,.3,.12,1],metal:[0xc9ccd0,.95,.28],signal:[0xd3121a,.1,.3],tail:[0xd3121a,.1,.25],headlight:[0xffffff,.1,.15],rim:[0xb9bdc3,.9,.32],tyre:[0x1b1c1e,0,.88]};
 const OUT=/^(door..|bonnet|wings|bumper.|quarter|tailgate|spoiler|roof|windscreen|sills|diffuser|under|lamp.|mirror.|cowl|frame)$/;
 // the outer skin turns to glass in the see-through views; the cabin does not
 export const isSkin=(area,mat)=>OUT.test(area)&&!/^(trim2?|seat)$/.test(mat);
@@ -16,6 +17,7 @@ export async function loadCar(onProgress){
   const mats={};for(const k in PAINT){const [color,metalness,roughness,coat]=PAINT[k];mats[k]=new THREE.MeshPhysicalMaterial({color,metalness,roughness,clearcoat:coat||0,clearcoatRoughness:.08,side:THREE.DoubleSide})}
   mats.glass=new THREE.MeshPhysicalMaterial({color:0x0c1114,metalness:0,roughness:.05,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false});
   mats.amber=new THREE.MeshPhysicalMaterial({color:0xf08a1c,roughness:.3,side:THREE.DoubleSide});
+  mats.lensr=new THREE.MeshPhysicalMaterial({color:0xc4141c,metalness:0,roughness:.12,transparent:true,opacity:.62,side:THREE.DoubleSide,depthWrite:false});
   mats.lens=new THREE.MeshPhysicalMaterial({color:0xe6ebee,metalness:0,roughness:.12,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false});
   return{car,list,mats,wheels}}
 // cut one piece of the body into several: name(x,y,z) says which part a point belongs to.

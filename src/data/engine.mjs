@@ -6,7 +6,7 @@ cycle:{slug:'four-strokes',title:'The four strokes of an engine',desc:'Intake, c
 crank:{slug:'pistons-and-crankshaft',title:'Pistons and crankshaft',desc:'How pistons, connecting rods and the crankshaft turn burning fuel into rotation, with every part labelled on a running 3D engine.',sources:['icebasics'],
  faq:[['What does a crankshaft do?','It turns the up-and-down movement of the pistons into rotation, which the gearbox can use.'],['What does blue smoke from the exhaust mean?','The engine is burning oil. Worn piston rings or valve stem seals are common causes.']]},
 valves:{slug:'valves-and-cylinder-head',title:'Valves, camshafts and cylinder head',desc:'How camshafts open the valves at the right moment, what the cylinder head does, and the signs of a failed head gasket.',sources:['icebasics'],
- faq:[['What are the signs of a blown head gasket?','White smoke, coolant that keeps disappearing, milky oil or an engine that overheats. Stop driving and have it checked, because it quickly gets worse.'],['How many valves does an engine have?','Most modern cars have four for each cylinder, two in and two out. The V12 shown here has two for each cylinder, 24 in all.']]},
+ faq:[['What are the signs of a blown head gasket?','White smoke, coolant that keeps disappearing, milky oil or an engine that overheats. Stop driving and have it checked, because it quickly gets worse.'],['How many valves does an engine have?','Most modern cars have four for each cylinder, two in and two out. The four-cylinder engine shown here has 16 in all.']]},
 timing:{slug:'timing-and-belts',title:'Timing chain and accessory belt',desc:'The timing chain or belt keeps valves and pistons in step. The accessory belt drives the alternator and water pump. See both in motion.',sources:['icebasics'],
  faq:[['What is the difference between a timing belt and a timing chain?','Both link the crankshaft to the camshafts. A belt is quiet but must be replaced on schedule. A chain usually lasts much longer but still wears.'],['What happens if a timing belt breaks?','The engine stops at once. In many engines the pistons then hit open valves, which is expensive to repair.']]},
 air:{slug:'air-intake',title:'Air intake and turbochargers',desc:'Follow the air from the inlet through the filter, throttle and manifold, and see what turbos, superchargers and intercoolers add.',sources:['icebasics'],
@@ -32,13 +32,13 @@ const types={id:'engine-types',name:'Types of engines',title:'Types of car engin
  key:[],kinds:true,steps:['Count the cylinders: most cars have three to eight.','Look at how they stand: in one row, in a V, or lying flat.','More, smaller cylinders run more smoothly but have more parts.'],
  parts:[
  ['inline-3','Inline-three','Three cylinders in one row.','Short and light, so it is common in small cars, often with a turbo. It has a gentle throb that a balance shaft can calm.',['inline-4','turbocharger','balance-shafts'],'Ford EcoBoost 1.0'],
- ['inline-4','Inline-four','Four cylinders in one row.','The most common car engine in the world. It is simple, compact and fits sideways between the front wheels.',['inline-3','fwd'],'Most small and medium cars'],
+ ['inline-4','Inline-four','Four cylinders in one row.','The most common car engine in the world. It is simple, compact and fits sideways between the front wheels. It is the engine in our 3D model.',['inline-3','fwd'],'Most small and medium cars'],
  ['inline-5','Inline-five','Five cylinders in one row.','A rare middle way with an uneven, warbling sound that fans love.',['inline-4','inline-6'],'Audi RS3'],
  ['inline-6','Inline-six','Six cylinders in one row.','Its forces cancel each other out, so it is naturally smooth. It is long, which makes it hard to fit sideways.',['v6','inline-5'],'BMW 3 Series, six-cylinder models'],
  ['v6','V6','Two rows of three, joined at the crankshaft.','Much shorter than an inline-six, so it fits more cars. It usually needs balance shafts or clever crankpins to run smoothly.',['inline-6','v8'],'Many larger cars'],
  ['v8','V8','Two rows of four.','Strong and smooth. American V8s with a cross-plane crankshaft have a deep burble, while flat-plane ones scream.',['v6','v12'],'Ford Mustang GT'],
  ['v10','V10','Two rows of five.','Loud, fast-revving and rare. It came to road cars from racing.',['v8','v12'],'Lamborghini Huracán'],
- ['v12','V12','Two rows of six.','It is two inline-sixes sharing a crankshaft, so it is almost perfectly balanced. This is the engine in our 3D model.',['inline-6','crankshaft'],'Ferrari 12Cilindri'],
+ ['v12','V12','Two rows of six.','It is two inline-sixes sharing a crankshaft, so it is almost perfectly balanced. Its own page shows one running.',['v12-pistons','inline-6'],'Ferrari 12Cilindri'],
  ['w16','W12 and W16','Three or four short rows on one crankshaft.','It packs many cylinders into little length. It is heavy, thirsty and very expensive.',['v12','vr6'],'Bugatti Chiron'],
  ['vr6','VR6','Two rows at such a narrow angle that they share one head.','It gives six cylinders in nearly the length of a four.',['v6','w16'],'Volkswagen Golf VR6'],
  ['boxer','Flat (boxer)','Cylinders lie flat in two opposite rows.','The low weight helps in corners, and opposing pistons cancel each other’s shake. It is wide, which makes some jobs harder.',['inline-4','rear-engine'],'Subaru WRX, Porsche 911'],
@@ -46,8 +46,25 @@ const types={id:'engine-types',name:'Types of engines',title:'Types of car engin
  ],
  faq:[['Is a V6 better than a four-cylinder engine?','It is smoother and usually stronger, but it costs more and often uses more fuel. A modern turbo four can match the power of an older V6.'],['Why do some engines sound so different?','The firing order, the angle between the cylinders and the exhaust pipes set the rhythm of the pulses. That rhythm is what you hear.'],['What is the most common car engine?','The inline-four. It is a good balance of size, cost, smoothness and economy.']],
  sources:['icebasics']};
+// the special: ids are the everyday part's id with v12- in front, which is how scene-engine.js finds them on the V12
+const v12={id:'v12-engine',slug:'v12',name:'V12 engine',title:'V12 engine: two rows of six',desc:'Watch a V12 engine run in 3D and see what makes it special: twelve pistons, two heads, four camshafts and a power stroke every sixth of a turn.',
+ text:'A V12 is two six-cylinder engines that share one crankshaft. The parts are the same as in an everyday engine, but there are more of them. It is smooth, strong, thirsty and expensive, so only a few luxury and sports cars have one.',
+ key:['v12-pistons','v12-crankshaft','v12-camshafts','v12-timing-chain'],steps:['Two rows of six cylinders lean apart in a V.','Each row pushes the same crankshaft.','Some cylinder makes power every 60 degrees, so the push never stops.'],
+ parts:[
+ ['v12-pistons','Twelve pistons','Six in each row, against four in an everyday engine.','More, smaller pistons can move faster and share the work. They also mean more friction, more heat and more to service.',['pistons','v12-crankshaft']],
+ ['v12-crankshaft','Six-throw crankshaft','One shaft that all twelve pistons turn.','It has six crankpins, and two connecting rods share each one, one from each row. The forces cancel out, so it needs no balance shafts.',['crankshaft','balance-shafts']],
+ ['v12-engine-block','V-shaped block','Holds the two rows at an angle of 60 degrees.','At that angle the power strokes are evenly spaced. The V is much shorter than twelve cylinders in a line would be.',['engine-block','v12']],
+ ['v12-cylinder-head','Two cylinder heads','One for each row of cylinders.','Each has its own gasket, valves and camshafts. That is a big part of why a V engine costs more to build and repair.',['cylinder-head','v12-camshafts']],
+ ['v12-camshafts','Four camshafts','Two on each head, one for intake and one for exhaust.','An everyday engine with one row of cylinders needs only two.',['camshafts','v12-timing-chain']],
+ ['v12-timing-chain','Two timing chains','Each one drives the camshafts of one row.','Both run from the front of the crankshaft, one behind the other.',['timing-chain','v12-camshafts']],
+ ['v12-spark-plugs','Twelve spark plugs','They fire one after another, six in every turn of the crankshaft.','An everyday engine fires twice in each turn. The closer the sparks, the smoother the engine and the higher its sound.',['spark-plugs','ignition-coils']],
+ ['v12-exhaust-manifold','Two exhaust manifolds','One on the outside of each row.','Each collects six pulses. How they join gives a V12 its rising howl.',['exhaust-manifold','muffler']],
+ ].map(([id,name,does,more,links])=>[id,name,does,more,links,'V12 engines']),
+ faq:[['What is special about a V12 engine?','It has twelve cylinders in two rows, so a power stroke starts every sixth of a turn. The moving parts balance each other, which makes it very smooth.'],['Which cars have a V12?','A few luxury and sports cars, such as the Ferrari 12Cilindri. Most cars have three or four cylinders, which cost less and use less fuel.']],
+ note:'This V12 is based on the Ferrari 250, with modern injection, ignition coils and two camshafts for each row. It has two valves for each cylinder.',
+ sources:['icebasics']};
 export default {id:'engine',nav:'Engine',name:'Engine',title:'How a car engine works',
 desc:'Turn a running 3D engine, follow the fuel, air, oil and electricity through it, and read what each of 132 engine parts does.',
 intro:'An engine burns small amounts of fuel inside closed cylinders. Each burn pushes a piston, and the pistons turn a shaft that drives the wheels. Everything else here feeds, cools, oils, times or controls that.',
-note:'The model is a simplified V12 based on the Ferrari 250, with modern injection, coils and two camshafts per bank. Most cars have three to eight cylinders, but the parts do the same jobs. Distances to the fuel tank and mufflers are shortened.',
-sections:[types,...systems.map(s=>({id:s.id,name:s.name,text:s.text,key:s.key,steps:s.steps,parts:s.parts.map(p=>conv(p,s)),also:extra[s.id]||[],...more[s.id]}))]};
+note:'The model is a typical small petrol engine with four cylinders and 16 valves, lying across the front of the car. It is our own simplified design, not one maker’s engine. Distances to the fuel tank and mufflers are shortened.',
+sections:[types,...systems.map(s=>({id:s.id,name:s.name,text:s.text,key:s.key,steps:s.steps,parts:s.parts.map(p=>conv(p,s)),also:extra[s.id]||[],...more[s.id]})),v12]};

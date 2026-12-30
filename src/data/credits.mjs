@@ -1,6 +1,5 @@
 // Models made by other people, all under CC BY 4.0 (checked 29 December 2026): what it is here, its title, its maker, its page.
 export const credits=[
- ["See-through car and cabin", "FREE // Honda E (Detailed Interior) 2021", "Alex Murias", "https://sketchfab.com/3d-models/free-honda-e-detailed-interior-2021-814cf3f8cfd64594b1c4f96e873c3cef"],
  ["Child seat", "Car seat", "House Doctor", "https://sketchfab.com/3d-models/car-seat-68102c6925164655ba68c21bc0f2b40a"],
  ["Bucket seat", "Recaro Seat", "Anton Suetnoi", "https://sketchfab.com/3d-models/recaro-seat-8383d7c2ca804b4186c2b7a499ff990f"],
  ["Saloon", "Kiri '10 - Low poly model", "Daniel Zhabotinsky", "https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6"],

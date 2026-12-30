@@ -3,8 +3,6 @@ Third-party work used on this site
 3D models, all CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 Changes to all of them: made smaller, recoloured, number plates and most badges removed, some cut apart, stretched or reshaped.
 
-See-through car and cabin: "FREE // Honda E (Detailed Interior) 2021" by Alex Murias
-https://sketchfab.com/3d-models/free-honda-e-detailed-interior-2021-814cf3f8cfd64594b1c4f96e873c3cef
 Child seat: "Car seat" by House Doctor
 https://sketchfab.com/3d-models/car-seat-68102c6925164655ba68c21bc0f2b40a
 Bucket seat: "Recaro Seat" by Anton Suetnoi

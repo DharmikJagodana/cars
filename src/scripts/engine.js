@@ -1,12 +1,14 @@
 import polygonClipping from 'polygon-clipping';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import * as K from './kin.js';
-const {RAD,R,DECK,TILT}=K, T=TILT*RAD, sT=Math.sin(T), cT=Math.cos(T);
+import * as KIN from './kin.js';
+const {RAD,R,DECK,TILT}=KIN, T=TILT*RAD, sT=Math.sin(T), cT=Math.cos(T);
 export const COL={intake:'#3987e5',compression:'#c98500',power:'#e34948',exhaust:'#8b8f98'};
 const V2=(x,y)=>new THREE.Vector2(x,y), V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 
-export function build(scene){
+// kind: 'i4', the everyday engine, or 'v12'. The front end is the same on both; the four is shorter and has one upright bank.
+export function build(scene,kind){
+  const K={...KIN,...KIN.layout(kind)},v12=kind==='v12',mid=[0,0,K.C];
   // Every mesh carries userData.part (its id in parts.js) and userData.g (which cylinder group it belongs to).
   const mats={},meshes=[];let tag='';
   const defs={
@@ -36,7 +38,7 @@ export function build(scene){
   const merge=a=>mergeGeometries(a.map(noIdx));
 
   const root=new THREE.Group();scene.add(root);
-  const banks=[0,1].map(b=>{const g=new THREE.Group();g.rotation.z=-K.ALPHA[b]*RAD;root.add(g);return g});
+  const banks=K.BANKS.map(b=>{const g=new THREE.Group();g.rotation.z=-K.ALPHA[b]*RAD;root.add(g);return g});
   const cgrp=c=>c==1?'c1':c==7?'c7':c<7?'restA':'restB';
 
   // ---------- crankshaft ----------
@@ -44,7 +46,7 @@ export function build(scene){
   const webShape=(()=>{const fan=[];for(let a=200;a<=340;a+=5)fan.push([57*Math.cos(a*RAD),57*Math.sin(a*RAD)]);
     return poly(hull([...circ(0,R,29),...circ(0,0,33),...fan]))})();
   const webG=extr(webShape,11,1.5);
-  for(let i=0;i<6;i++){const t=new THREE.Group();t.rotation.z=K.PINPH[i]*RAD;t.position.z=K.pinZ(i);crank.add(t);
+  for(let i=0;i<K.P;i++){const t=new THREE.Group();t.rotation.z=K.PINPH[i]*RAD;t.position.z=K.pinZ(i);crank.add(t);
     const k=i==0?'k1':'kr';
     add(zc(22,22,43),'steel',k,t,[0,R,0]);
     add(webG,'forged',i==0?'k1f':'kr',t,[0,0,26.5]);add(webG,'forged',k,t,[0,0,-26.5]);
@@ -52,10 +54,10 @@ export function build(scene){
   }
   add(zc(28,28,27),'steel','k1f',crank,[0,0,270]);
   add(zc(19,19,70),'steel','k1f',crank,[0,0,316]);
-  add(zc(30,30,14),'steel','kr',crank,[0,0,-290]);
+  add(zc(30,30,14),'steel','kr',crank,[0,0,K.B-290]);
   tag='main-bearings';{
     const shell=extr(ring(31.5,28.2),24),cap=extr(poly([[-50,0],[-31.6,0],...Array.from({length:19},(_,i)=>{const a=(180+i*10)*RAD;return[31.6*Math.cos(a),31.6*Math.sin(a)]}),[50,0],[50,-22],[34,-46],[-34,-46],[-50,-22]]),20,1);
-    for(const z of[270,...[0,1,2,3,4,5].map(i=>K.pinZ(i)-45)]){add(shell,'cam','kr',root,[0,0,z]);add(cap,'dark','kr',root,[0,0,z]);
+    for(const z of[270,...K.PINPH.map((_,i)=>K.pinZ(i)-45)]){add(shell,'cam','kr',root,[0,0,z]);add(cap,'dark','kr',root,[0,0,z]);
       for(const x of[-41,41])add(new THREE.CylinderGeometry(5,5,8,6),'bolt','kr',root,[x,-34,z])}}
   // ---------- pistons + rods ----------
   const ringG=as('piston-rings',merge([28,22.5,16.5].map(y=>lathe([[34.2,y-2],[36.5,y-2],[36.5,y-.2],[34.2,y-.2],[34.2,y-2]],64))));
@@ -75,7 +77,7 @@ export function build(scene){
     return merge(g)})();
   // ---------- valves, springs, cams ----------
   const valveG=r=>lathe([[0,0],[r-1,0],[r,1.2],[r,2.4],[r-3,5.4],[7,14],[3.5,24],[3.5,K.VLEN-4],[0,K.VLEN-4]],36);
-  const vI=as('intake-valves',valveG(17)),vE=as('exhaust-valves',valveG(15));as('pistons',pistonG);as('wrist-pin',pinG);as('connecting-rods',rodG);
+  const vI=as('intake-valves',valveG(v12?17:12.5)),vE=as('exhaust-valves',valveG(v12?15:11));as('pistons',pistonG);as('wrist-pin',pinG);as('connecting-rods',rodG);
   const buckG=lathe([[0,K.VLEN],[14.6,K.VLEN],[15.2,K.VLEN-.7],[15.2,K.VLEN-19],[13.4,K.VLEN-19],[13.4,K.VLEN-3],[0,K.VLEN-3]],36);
   const springH=36,springY=49;
   class Helix extends THREE.Curve{getPoint(t){const a=t*Math.PI*2*6;return V3(10.5*Math.cos(a),1.6+t*(springH-3.2),10.5*Math.sin(a))}}
@@ -88,27 +90,27 @@ export function build(scene){
     new THREE.CylinderGeometry(1.1,1.1,5,8).translate(0,-2,0),new THREE.BoxGeometry(6,1.2,2).translate(2,-6,0),new THREE.BoxGeometry(1.2,7,2).translate(4.6,-3,0)].slice(1));
   as('spark-plugs',plugG);
   const RIDGE=DECK+K.BORE/2*Math.tan(T);
-  for(let c=1;c<=12;c++){const b=K.bank(c),g=cgrp(c),z=K.cylZ(c),P=banks[b],inn=b?-1:1;  // inn: side of the valley (intake)
+  for(let c=1;c<=K.N;c++){const b=K.bank(c),g=cgrp(c),z=K.cylZ(c),P=banks[b],inn=b?-1:1;  // inn: side of the valley (intake)
     const o={c,z,b,inn};
     o.pist=new THREE.Group();o.pist.position.z=z;P.add(o.pist);add(pistonG,'alu',g,o.pist);add(pinG,'steel',g,o.pist);add(ringG,'dark',g,o.pist);
     o.rod=add(rodG,'rod',g,P,[0,0,z]);add(rodBearG,'cam',g,o.rod);
-    o.v=[['I',inn,vI,K.INC],['E',-inn,vE,K.EXC]].map(([n,s,geo,ctr])=>{
-      const fr=new THREE.Group();fr.position.set(s*K.SEATU,K.SEATV,z);fr.rotation.z=-s*T;P.add(fr);
-      const mv=new THREE.Group();fr.add(mv);add(geo,'valve'+n,g+'v',mv);add(buckG,'steel',g+'v',mv);add(retG,'dark',g+'v',mv);
-      const sp=add(springG,'spring',g+'v',fr,[0,springY,0]);
-      const lobe=add(lobeG,'cam',g+'v',P,[s*K.CAMU,K.CAMV,z]);
-      return{n,s,mv,sp,lobe,ctr}});
+    o.v=[['I',inn,vI,K.INC],['E',-inn,vE,K.EXC]].flatMap(([n,s,geo,ctr])=>K.VZ.map(dz=>{
+      const fr=new THREE.Group(),gv=dz>0&&c===1?'c1w':g+'v';fr.position.set(s*K.SEATU,K.SEATV,z+dz);fr.rotation.z=-s*T;P.add(fr);
+      const mv=new THREE.Group();fr.add(mv);add(geo,'valve'+n,gv,mv);add(buckG,'steel',gv,mv);add(retG,'dark',gv,mv);
+      const sp=add(springG,'spring',gv,fr,[0,springY,0]);
+      const lobe=add(lobeG,'cam',gv,P,[s*K.CAMU,K.CAMV,z+dz]);
+      return{n,s,mv,sp,lobe,ctr}}));
     add(plugG,'alu',g+'v',P,[0,RIDGE-1,z]);
     cyl[c]=o;
   }
   tag='camshafts';
-  for(const b of[0,1])for(const s of[-1,1]){const m=add(zc(11,11,590),'cam',b?'shaftB':'shaftA',banks[b],[s*K.CAMU,K.CAMV,18]);camShafts.push(m)}
+  for(const b of K.BANKS)for(const s of[-1,1]){const m=add(zc(11,11,K.LEN+22),'cam',b?'shaftB':'shaftA',banks[b],[s*K.CAMU,K.CAMV,18+K.C]);camShafts.push(m)}
   // ---------- timing chains ----------
   const PIT=8,sprocket=(n,hole)=>{const rp=n*PIT/(2*Math.PI),pts=[];for(let i=0;i<n*10;i++){const a=i/(n*10)*2*Math.PI,r=rp-.6-2.6*Math.cos(n*a);pts.push([r*Math.cos(a),r*Math.sin(a)])}
     const s=poly(pts);if(hole)for(let i=0;i<5;i++){const a=i/5*2*Math.PI+.3;s.holes.push(new THREE.Path().absarc(31*Math.cos(a),31*Math.sin(a),9.5,0,2*Math.PI,true))}return extr(s,6,0,20)};
   const sprocketWheel=()=>{const n=110,pts=[];for(let i=0;i<n*4;i++){const a=i/(n*4)*2*Math.PI,r=i%4<2?143:137;pts.push([r*Math.cos(a),r*Math.sin(a)])}const s=poly(pts);for(let i=0;i<6;i++){const a=i/6*2*Math.PI;s.holes.push(new THREE.Path().absarc(85*Math.cos(a),85*Math.sin(a),16,0,2*Math.PI,true))}return extr(s,20)};
   const spB=sprocket(40,true),spS=sprocket(20,false);
-  const chains=[0,1].map(b=>{const P=banks[b],g=b?'chB':'chA',z=300+b*16,r0=20*PIT/(2*Math.PI),r1=2*r0;
+  const chains=K.BANKS.map(b=>{const P=banks[b],g=b?'chB':'chA',z=300+b*16,r0=20*PIT/(2*Math.PI),r1=2*r0;
     const C=[[0,0,r0],[-K.CAMU,K.CAMV,r1],[K.CAMU,K.CAMV,r1]],segs=[],tan=[];
     for(let i=0;i<3;i++){const p=C[i],q=C[(i+1)%3],dx=q[0]-p[0],dy=q[1]-p[1],D=Math.hypot(dx,dy),k=(p[2]-q[2])/D,l=Math.sqrt(1-k*k),nx=dx/D*k-dy/D*l,ny=dy/D*k+dx/D*l;tan.push({nx,ny,len:D*l,p,q})}
     let s=0;const mids=[];
@@ -133,7 +135,7 @@ export function build(scene){
   const gasMat=()=>new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false,opacity:0});
   const gasG=new THREE.CylinderGeometry(35.5,35.5,1,40).translate(0,.5,0);
   const roofG=(()=>{const s=poly([[-35,0],[35,0],[0,35*Math.tan(T)]]);return extr(s,50)})();
-  for(let c=1;c<=12;c++){const o=cyl[c];o.gm=gasMat();o.gas=new THREE.Mesh(gasG,o.gm);o.roof=new THREE.Mesh(roofG,o.gm);
+  for(let c=1;c<=K.N;c++){const o=cyl[c];o.gm=gasMat();o.gas=new THREE.Mesh(gasG,o.gm);o.roof=new THREE.Mesh(roofG,o.gm);
     o.gas.position.z=o.roof.position.z=o.z;o.roof.position.y=DECK;banks[o.b].add(o.gas,o.roof)}
   // section gas for cylinder 1, with a flame front that grows from the plug
   const secMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{inv:{value:new THREE.Matrix4()},col:{value:new THREE.Color()},hot:{value:new THREE.Color('#ffb347')},rad:{value:0},op:{value:0},heat:{value:0}},
@@ -177,37 +179,38 @@ export function build(scene){
   const paint={cast:S(0x8f959d,.75,.5),red:S(0xb3171c,.25,.42),dark:S(0x2b2f35,.7,.5),pol:S(0xd9dce0,1,.3),ex:S(0x8a6f5c,1,.34),bolt:S(0xc9ced6,1,.25)};
   const shell=(geo,mat,b,p)=>{const o=add(geo,paint[mat],'shell',b==null?root:banks[b],p);o.userData.still=true};
   const w=(b,u,v)=>{const a=K.ALPHA[b]*RAD;return[u*Math.cos(a)+v*Math.sin(a),-u*Math.sin(a)+v*Math.cos(a)]};
-  const Aol=w(0,-60,DECK),Ail=w(0,56,DECK),Bil=w(1,-56,DECK),Bol=w(1,60,DECK),Abl=w(0,-60,92),Bbl=w(1,60,92);
+  
   tag='engine-block';
-  shell(extr(poly([Aol,Ail,[0,110],Bil,Bol,Bbl,[92,10],[92,-34],[-92,-34],[-92,10],Abl]),568,3),'cast');
-  for(let i=0;i<7;i++)for(const s of[-1,1])shell(new THREE.BoxGeometry(8,74,9),'cast',null,[s*94,2,270-90*i]);
+  shell(extr(poly([...(v12?[w(0,-60,DECK),w(0,56,DECK),[0,110],w(1,-56,DECK),w(1,60,DECK),w(1,60,92)]:[[-62,DECK],[62,DECK],[62,58]]),[92,10],[92,-34],[-92,-34],[-92,10],v12?w(0,-60,92):[-62,58]]),K.LEN,3),'cast',null,mid);
+  for(let i=0;i<=K.P;i++)for(const s of[-1,1])shell(new THREE.BoxGeometry(8,74,9),'cast',null,[s*94,2,270-90*i]);
   // the block's own detail: bores in the two decks, ribs and core plugs down each outer wall
-  for(const b of[0,1]){const out=b?1:-1;
-    for(let i=0;i<6;i++){const z=K.cylZ(i+1+6*b);shell(new THREE.CylinderGeometry(36.5,36.5,.8,48),'dark',b,[0,DECK+.2,z]);
+  for(const [b,out]of v12?[[0,-1],[1,1]]:[[0,-1],[0,1]]){
+    for(let i=0;i<K.P;i++){const z=K.cylZ(i+1+K.P*b);shell(new THREE.CylinderGeometry(36.5,36.5,.8,48),'dark',b,[0,DECK+.2,z]);
       shell(new THREE.TorusGeometry(37.4,1.5,8,48).rotateX(Math.PI/2),'pol',b,[0,DECK+.4,z]);
       shell(new THREE.CylinderGeometry(15,15,4,28).rotateZ(Math.PI/2),'pol',b,[out*61,122,z]);
       for(const q of[-1,1])shell(new THREE.CylinderGeometry(4,4,1,16),'dark',b,[q*50,DECK+.2,z-43])}
-    for(let i=0;i<7;i++)shell(new THREE.BoxGeometry(8,DECK-98,8),'cast',b,[out*62,(DECK+92)/2,K.cylZ(1+6*b)+43-86*i])}
+    for(let i=0;i<=K.P;i++)shell(new THREE.BoxGeometry(8,DECK-98,8),'cast',b,[out*62,(DECK+92)/2,v12?K.cylZ(1+6*b)+43-86*i:268-89*i])}
   tag='oil-pan';
-  shell(extr(poly([[-98,-34],[98,-34],[98,-44],[84,-52],[72,-104],[-72,-104],[-84,-52],[-98,-44]]),574,3),'cast');
-  for(let i=0;i<16;i++)shell(new THREE.BoxGeometry(128,14,3.5),'cast',null,[0,-109,240-32*i]);
-  for(const b of[0,1]){
-    tag='head-gasket';{const gs=poly([[-285,-65.5],[285,-65.5],[285,65.5],[-285,65.5]]);for(let i=0;i<6;i++)gs.holes.push(new THREE.Path().absarc(-K.cylZ(i+1+6*b),0,37.5,0,2*Math.PI,true));shell(extr(gs,2.4).rotateX(Math.PI/2).rotateY(Math.PI/2),'ex',b,[0,DECK+.4,0])}
+  shell(extr(poly([[-98,-34],[98,-34],[98,-44],[84,-52],[72,-104],[-72,-104],[-84,-52],[-98,-44]]),K.LEN+6,3),'cast',null,mid);
+  for(let i=0;i<(v12?16:11);i++)shell(new THREE.BoxGeometry(128,14,3.5),'cast',null,[0,-109,240-32*i]);
+  for(const b of K.BANKS){
+    tag='head-gasket';{const gs=poly([[-285,-65.5],[285-K.B,-65.5],[285-K.B,65.5],[-285,65.5]]);for(let i=0;i<K.P;i++)gs.holes.push(new THREE.Path().absarc(-K.cylZ(i+1+K.P*b),0,37.5,0,2*Math.PI,true));shell(extr(gs,2.4).rotateX(Math.PI/2).rotateY(Math.PI/2),'ex',b,[0,DECK+.4,0])}
     tag='cylinder-head';
-    shell(extr(poly([[-64,DECK+1],[64,DECK+1],[64,238],[-64,238]]),566,3),'cast',b);
-    shell(extr(poly([[-100,238],[100,238],[100,262],[-100,262]]),566,3),'cast',b);
+    shell(extr(poly([[-64,DECK+1],[64,DECK+1],[64,238],[-64,238]]),K.LEN-2,3),'cast',b,mid);
+    shell(extr(poly([[-100,238],[100,238],[100,262],[-100,262]]),K.LEN-2,3),'cast',b,mid);
     tag='valve-cover';
     for(const s of[-1,1]){const cs=new THREE.Shape();cs.moveTo(-31,0);cs.lineTo(31,0);cs.lineTo(31,28);cs.absarc(0,28,31,0,Math.PI,false);cs.lineTo(-31,0);
-      shell(extr(cs,560,5),'red',b,[s*K.CAMU,263,0]);
-      for(let i=0;i<7;i++)for(const q of[-1,1])if(q!=-s)shell(new THREE.CylinderGeometry(3.6,3.6,5,6),'bolt',b,[s*K.CAMU+q*28+q*5,265,258-86*i])}
+      shell(extr(cs,K.LEN-8,5),'red',b,[s*K.CAMU,263,K.C]);
+      for(let i=0;i<=K.P;i++)for(const q of[-1,1])if(q!=-s)shell(new THREE.CylinderGeometry(3.6,3.6,5,6),'bolt',b,[s*K.CAMU+q*28+q*5,265,258-86*i])}
     tag='ignition-coils';
-    for(let i=0;i<6;i++)shell(new THREE.CylinderGeometry(8,9,30,20),'dark',b,[0,278,K.cylZ(i+1+6*b)]);
+    for(let i=0;i<K.P;i++)shell(new THREE.CylinderGeometry(8,9,30,20),'dark',b,[0,278,K.cylZ(i+1+K.P*b)]);
     tag='timing-cover';
     const cov=hull([...circ(0,0,46),...circ(-K.CAMU,K.CAMV-6,60),...circ(K.CAMU,K.CAMV-6,60)]);
     shell(extr(poly(cov),44,4),'cast',b,[0,0,307+b*.6]);
     shell(extr(poly(cov.map(([x,y])=>[x*.74,(y-190)*.74+190])),8,3),'cast',b,[0,0,332+b*.6]);
     for(let i=0;i<14;i++){const j=Math.floor(i/14*cov.length);const p=cov[j],l=Math.hypot(...p)||1;shell(zc(3.4,3.4,4,6),'bolt',b,[p[0]*(1-7/l*(p[1]>200?1.6:1)),p[1]*(1-6/Math.max(l,40)),331])}
     for(const s of[-1,1])shell(zc(24,26,6,48),'pol',b,[s*K.CAMU*.8,K.CAMV-22,338]);
+    if(v12){
     for(let i=0;i<6;i++){const c=i+1+6*b,z=K.cylZ(c),inn=b?-1:1;
       const p0=w(b,inn*62,207),d0=w(b,inn,0),sx=b?1:-1;
       const cv=new THREE.CatmullRomCurve3([V3(p0[0],p0[1],z),V3(p0[0]+d0[0]*12,p0[1]+d0[1]*12,z),V3(sx*28,p0[1]+44,z),V3(sx*28,p0[1]+80,z)]);
@@ -217,9 +220,16 @@ export function build(scene){
       shell(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(e0[0],e0[1],z),V3(e0[0]+ed[0]*24,e0[1]+ed[1]*24,z),V3(X*212,96,z-22),V3(X*206,46,z-62),V3(X*196,22,z-100)]),40,13.5,20),'ex')}
     const X=b?1:-1;shell(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(X*196,22,170),V3(X*196,20,0),V3(X*196,18,-360)]),30,20,24),'ex');
     shell(new THREE.SphereGeometry(20,24,16),'ex',null,[X*196,22,170]);
+    }else for(let i=0;i<4;i++){const z=K.cylZ(i+1),P=(...q)=>new THREE.CatmullRomCurve3(q.map(p=>V3(...p)));
+      // air in on the side that faces the front of the car, exhaust out at the back
+      tag='intake-manifold';shell(new THREE.TubeGeometry(P([60,205,z],[86,212,z],[132,236,z],[172,276,z],[196,300,z]),30,22,24),'cast');shell(new THREE.BoxGeometry(9,58,74),'cast',null,[67,206,z]);
+      for(const q of[-1,1])shell(new THREE.CylinderGeometry(5,5,8,6).rotateZ(Math.PI/2),'bolt',null,[74,206+q*20,z+q*29]);
+      tag='exhaust-manifold';const m=54,k=z-m;shell(new THREE.TubeGeometry(P([-60,199,z],[-88,199,z],[-136,172,m+k*.72],[-172,112,m+k*.3],[-184,58,m+k*.12]),40,15,20),'ex');shell(new THREE.BoxGeometry(8,48,62),'ex',null,[-67,199,z]);
+      for(const q of[-1,1])shell(new THREE.CylinderGeometry(5,5,8,6).rotateZ(Math.PI/2),'bolt',null,[-73,199+q*15,z+q*25]);
+      if(!i){shell(new THREE.TubeGeometry(P([-180,72,m],[-188,40,m],[-200,18,m]),20,22,24),'ex');shell(new THREE.SphereGeometry(29,28,20),'ex',null,[-182,66,m]);tag='intake-manifold';shell(zc(46,46,372,44),'cast',null,[205,322,K.C]);for(const e of[-186,186])shell(new THREE.SphereGeometry(46,36,18).scale(1,1,.35),'cast',null,[205,322,K.C+e]);for(let j=0;j<5;j++)shell(zc(48,48,5,44),'cast',null,[205,322,K.C-148+j*74])}}
   }
-  tag='flywheel-housing';shell(zc(156,164,66,64),'cast',null,[0,0,-321]);
-  tag='flywheel';{const f=sprocketWheel();const m=add(f,'steel','kr',crank,[0,0,-316]);m.userData.g='kr'}
+  tag='flywheel-housing';shell(zc(156,164,66,64),'cast',null,[0,0,K.B-321]);
+  tag='flywheel';{const f=sprocketWheel();const m=add(f,'steel','kr',crank,[0,0,K.B-316]);m.userData.g='kr'}
   tag='crank-pulley';
   // front pulley turns with the crank
   shell(zc(64,64,18,64),'dark',null,[0,0,350]);
@@ -227,7 +237,7 @@ export function build(scene){
     const s2=new THREE.Shape().absarc(0,0,57,0,Math.PI*2);s2.holes=fs.holes.slice(1);for(const[g,m]of[[extr(s2,6,1,40).translate(0,0,10),'pol'],[zc(20,20,30,6),'bolt'],[new THREE.BoxGeometry(5,14,3).translate(0,47,0).rotateZ(.63).translate(0,0,13.5),'red']]){add(g,paint[m],'shell',pul)}}
   // cylinder liners, open tubes the pistons slide in
   tag='cylinder-liner';const linG=new THREE.CylinderGeometry(37.8,37.8,DECK-88,48,1,true),linM=S(0xb9c0c8,.85,.35);
-  for(let c=1;c<=12;c++)add(linG,linM,cgrp(c)+'l',banks[K.bank(c)],[0,(DECK+88)/2,K.cylZ(c)]);
+  for(let c=1;c<=K.N;c++)add(linG,linM,cgrp(c)+'l',banks[K.bank(c)],[0,(DECK+88)/2,K.cylZ(c)]);
 
   // ---------- pose everything for crank angle th ----------
   const tmp=new THREE.Object3D(),C1=new THREE.Color(),cI=new THREE.Color(COL.intake),cC=new THREE.Color(COL.compression),cP=new THREE.Color(COL.power),cE=new THREE.Color(COL.exhaust);
@@ -235,8 +245,8 @@ export function build(scene){
   const portI=new THREE.CatmullRomCurve3([V3(72,208,0),V3(52,206,0),V3(32,201,0),V3(SEAT(1),K.SEATV+5,0),V3(24,176,0)]),portE=new THREE.CatmullRomCurve3([V3(-22,176,0),V3(SEAT(-1),K.SEATV+4,0),V3(-32,198,0),V3(-52,199,0),V3(-74,199,0)]);
   function SEAT(s){return s*(K.SEATU+3)}
   function pose(th,o){                               // o: {power, section}
-    crank.rotation.z=pul.rotation.z=-(th-30)*RAD;
-    for(let c=1;c<=12;c++){const q=cyl[c],s=K.slider(K.rel(th,c)),psi=K.phase(th,c);
+    crank.rotation.z=pul.rotation.z=-(th+K.ALPHA[0])*RAD;
+    for(let c=1;c<=K.N;c++){const q=cyl[c],s=K.slider(K.rel(th,c)),psi=K.phase(th,c);
       q.pist.position.y=s.pin;q.rod.position.set(s.u,s.v,q.z);q.rod.rotation.z=s.tilt;q.psi=psi;
       for(const v of q.v){const l=K.lift(psi,v.ctr);v.mv.position.y=-l;v.sp.scale.y=(springH-l)/springH;v.lobe.rotation.z=-(v.s*TILT+180)*RAD-(psi-v.ctr)/2*RAD}
       const crown=s.pin+K.COMP,i=psi<180?ss(0,14,psi)*(1-.72*ss(20,150,psi))*(1-ss(150,185,psi)):0;
@@ -270,5 +280,5 @@ export function build(scene){
       parts.instanceMatrix.needsUpdate=true}
   }
   const tmp2=new THREE.Color();
-  return{pose,meshes,cyl,banks,crank,pul,chains,w,root,mats,paint,h:{zc,lathe,extr,poly,ring,hull,circ,merge}};
+  return{K,pose,meshes,cyl,banks,crank,pul,chains,w,root,mats,paint,h:{zc,lathe,extr,poly,ring,hull,circ,merge}};
 }

@@ -589,6 +589,16 @@
   "alternator",
   "water-pump"
  ],
+ "engine-v12": [
+  "v12-pistons",
+  "v12-crankshaft",
+  "v12-engine-block",
+  "v12-cylinder-head",
+  "v12-camshafts",
+  "v12-timing-chain",
+  "v12-spark-plugs",
+  "v12-exhaust-manifold"
+ ],
  "engine-valves-and-cylinder-head": [
   "cylinder-head",
   "head-gasket",
