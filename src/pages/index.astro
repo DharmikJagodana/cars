@@ -1,10 +1,12 @@
 ---
-import Base from '../layouts/Base.astro';import {topics,parts} from '../data/topics.mjs';import site from '../site.config.mjs';
+import Base from '../layouts/Base.astro';import Thumb from '../components/Thumb.astro';import {topics,parts} from '../data/topics.mjs';import site from '../site.config.mjs';
 const abs=p=>new URL(p,Astro.site).href;
 const faq=[['What are the main parts of a car?',`A car has nine main groups of parts: the <a href="/engine/">engine</a> or <a href="/electric-cars/">electric motor</a>, the <a href="/drivetrain/">gearbox and drive shafts</a>, the <a href="/suspension/">suspension and steering</a>, the <a href="/wheels-and-brakes/">wheels, tyres and brakes</a>, the <a href="/body/">body</a>, the <a href="/doors/">doors</a>, the <a href="/lights/">lights</a>, the <a href="/interior/">cabin and its safety systems</a>, and the electrical system that ties them together.`],
 ['How many parts does a car have?',`Around 30,000 is a common estimate for a petrol car, counting every screw. This site explains the ${parts.size} parts and types that matter most for understanding a car.`],
 ['How does a car move?',`An engine burns fuel, or a motor uses electricity, to turn a shaft. The gearbox changes that spin into the right mix of speed and force. Shafts carry it to the wheels, and the tyres push against the road.`]];
 const ld=[{'@type':'CollectionPage','@id':abs('/#page'),name:site.tagline,url:abs('/'),description:site.description,dateModified:site.updated,isPartOf:{'@id':abs('/#site')},hasPart:topics.map(t=>({'@type':'CollectionPage',name:t.title,url:abs(t.url)}))}];
+// the pages people browse for fun, one tap from home
+const find=u=>topics.flatMap(t=>t.sections).find(s=>s.url===u),kinds=[['/body/car-types/','body-car-types'],['/body/unique-cars/','floating-car'],['/doors/types/','gullwing'],['/engine/engine-types/','engine-engine-types']].map(([u,n])=>[find(u),n]);
 const pic=t=>({'wheels-and-brakes':'wheels'})[t.id]||t.id;
 ---
 <Base title={`${site.name}: every part explained in 3D`} desc={site.description} type="website" ld={ld} bodyClass="home">
@@ -17,6 +19,8 @@ const pic=t=>({'wheels-and-brakes':'wheels'})[t.id]||t.id;
   </section>
   <section class="pick" aria-labelledby="topic"><h2 id="topic">What do you want to see?</h2>
     <ul>{topics.map(t=><li><a href={t.url}><picture><source type="image/avif" srcset={`/img/${site.files}/${pic(t)}.avif`}><img src={`/img/${site.files}/${pic(t)}.webp`} alt="" width="720" height={t.id==='engine'?528:360} loading="lazy" decoding="async"></picture><h3>{t.name}</h3></a></li>)}</ul>
+    <h2 class="sub" id="kinds">Compare the kinds</h2>
+    <ul class="kinds" aria-labelledby="kinds">{kinds.map(([s,n])=><li><a href={s.url}><Thumb name={n}/><h3>{s.id==='types'?'Types of doors':s.name}</h3></a></li>)}</ul>
     <p class="or">Know the name of a part? <a href="/parts/">See all parts A to Z</a></p>
   </section>
   <section class="learn wide" aria-labelledby="ask"><h2 id="ask">Quick answers</h2>{faq.map(([q,a])=><details><summary><h3>{q}</h3></summary><div><p set:html={a}/></div></details>)}</section>

@@ -88,6 +88,9 @@
   "gas-suspension",
   "tank-turn",
   "floating-car",
+  "battery-swap",
+  "linked-springs",
+  "six-wheels",
   "variable-compression",
   "turbine-car"
  ],
@@ -880,6 +883,7 @@
   "alloy-wheel",
   "multi-piece-wheel",
   "wire-wheel",
+  "spare-wheel",
   "aero-wheel"
  ]
 }

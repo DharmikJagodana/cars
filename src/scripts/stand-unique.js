@@ -1,4 +1,4 @@
-// Unique cars: six models that each show one unusual idea. The bodies are invented, so no real car's shape or badge is used.
+// Unique cars: nine models that each show one unusual idea. The bodies are invented, so no real car's shape or badge is used.
 // Lengths in mm, y up, +z is the front.
 import * as THREE from 'three';
 import {car} from './stand-chassis.js';
@@ -85,6 +85,42 @@ const U={
     return{angle:[140,18],box:[[-1300,-60,-2500],[1300,1350,2300]],control:dial('Water',v=>v<50?'On the road':'Afloat'),notes:{'Propellers push it in water':[300,250,-2060],'The front wheels steer it like rudders':[800,560,1250]},
       pose(t,v,st){const f=swing(t,v,st,12),on=smoothstep(f,.45,.95),dt=Math.max(0,Math.min(.1,t-last));last=t;const lev=lerp(-30,520,f),up=Math.max(0,f-.55)*130;B.position.y=up+on*14*Math.sin(t*1.5);B.rotation.set(on*.014*Math.sin(t*1.2),0,on*.02*Math.sin(t*.9));water.position.y=lev-450;water.visible=f>.02;
         roll+=dt*3*(1-on);pr+=dt*16*on;z+=dt*900*(1-on);road.set(0,z);road.g.visible=f<.3;const a=.38*Math.sin(t*.9)*(.35+.65*on);for(const w of W){w.sp.rotation.x=roll;if(w.f)w.st.rotation.y=a}props[0].rotation.z=pr;props[1].rotation.z=-pr;return true}}},
+
+  'battery-swap':async k=>{await car(k,'saloon',{});const {put,box,cyl,group}=k;
+    // the station: two tracks for the wheels, a pit between them and arms that carry the batteries
+    for(const s of[-1,1]){put('x',box(330,300,4700,14),'cast',[s*770,-150,0]);put('x',box(16,60,4700,5),'yellow',[s*612,-22,0]);put('x',box(200,40,300,10),'dark',[s*770,18,1960])}put('x',box(5200,30,2300,8),'dark',[0,-560,60]);for(const s of[-1,1])for(const z of[-600,720])put('x',cyl(26,5000,'x',20),'steel',[0,-520,z]);
+    const pack=(m,fill)=>{const g=group();put('x',box(1130,120,1560,22),'alu',null,null,g);for(let i=0;i<7;i++)put('x',box(1180,16,30,4),'steel',[0,0,-660+i*220],null,g);const c=[];for(let i=0;i<4;i++)for(let j=0;j<6;j++)c.push(box(230,20,215,8).translate(-390+i*260,64,-600+j*240));put('x',k.merge(c),m,null,null,g);for(const x of[-540,540])for(const z of[-640,0,640])put('x',cyl(20,150,'y',20),'dark',[x,0,z],null,g);put('x',box(120,60,40,8),'orange',[0,0,790],null,g);
+      // a lamp row that shows how full it is
+      for(let i=0;i<5;i++)put('x',box(80,26,14,4),i<fill?'green':'dark',[-200+i*100,0,785],null,g).visible=true;return g},old=pack('red',1),neu=pack('green',5);
+    const lift=group();for(const s of[-1,1])put('x',box(80,24,1500,8),'yellow',[s*330,-80,0],null,lift);const legs=[-1,1].map(s=>put('x',cyl(40,1,'y',28),'steel',[0,0,s*420]));
+    return{angle:[34,16],box:[[-2100,-580,-2300],[2100,1300,2350]],notes:{'The empty battery comes out':()=>V(old.position.x-300,old.position.y-60,old.position.z+780),'A full one goes in':()=>V(neu.position.x+300,neu.position.y-60,neu.position.z+780)},
+      pose(t){const c=t%13,m=(a,b)=>smoothstep(c,a,b),UP=262,DN=-370;let oy=lerp(UP,DN,m(1.4,3.6)),ox=-1750*m(3.8,5.8),nx=1750*(1-m(4,6)),ny=lerp(DN,UP,m(6.4,8.8));if(c>11.6){const f=m(11.6,12.8);ox=lerp(-1750,-2600,f)}
+        old.visible=c<11.6;old.position.set(ox,oy,60);neu.position.set(nx,ny,60);const ly=c<3.8?lerp(DN,UP,m(.2,1.2)*(c<1.4?1:0)+(c>=1.4?1-m(1.4,3.6):0)):c<6.4?DN:c<9.2?ny:lerp(UP,DN,m(9.2,10.6));lift.position.set(0,ly,60);for(const l of legs){const h=Math.max(6,ly-90+545);l.scale.y=h;l.position.y=-545+h/2}return true}}},
+
+  'linked-springs'(k){const {put,cyl,box,group,lathe}=k,R=290,ZF=1050,PV=520,L=ZF-PV,Y=330,D=105,B=group();
+    // the body rides level: a floor plate and two cross tubes that carry the arms
+    k.see(put('x',box(40,150,2500,24),'cast',[-190,Y+90,0],null,B),'near');put('x',box(330,26,2500,10),'white',[-20,Y+178,0],null,B);for(const s of[-1,1]){put('x',cyl(58,300,'x',44),'cast',[-60,Y,s*PV],null,B);put('x',cyl(24,340,'x',28),'steel',[-40,Y,s*PV],null,B)}
+    const arm=[1,-1].map(s=>{const g=group([60,Y,s*PV],B);put('x',k.loft([[0,0,0,74,110],[10,24,s*L*.5,58,86],[30,0,s*L,62,84]],{e:4}),s>0?'red':'blue',null,null,g);put('x',k.pipe(26,60,96,'x',44),s>0?'red':'blue',null,null,g);put('x',box(40,D+34,46,14),s>0?'red':'blue',[0,-D/2-6,0],null,g);put('x',cyl(12,70,'x',20),'steel',[0,-D,0],null,g);return g});
+    const W=[1,-1].map(()=>{const g=group();k.wheel(R,125,g,{side:1,n:4});return g});
+    // one long tube with a spring at each end; the tube itself can slide
+    const T=group(null,B),TY=Y-D;put('x',lathe([[74,-300],[82,-300],[82,300],[74,300],[74,-300]],'z',56,2.4,PI*1.44),'alu',null,null,T);for(const s of[-1,1])put('x',lathe([[20,s*286],[82,s*286],[82,s*304],[20,s*304],[20,s*286]],'z',56,2.4,PI*1.44),'steel',null,null,T);put('x',cyl(74,12,'z',48),'dark',null,null,T);for(const z of[-200,200])put('x',box(50,60,50,8),'cast',[-130,TY,z],null,B);
+    const sp=[1,-1].map(s=>k.spring('x',52,8.5,6,s>0?'red':'blue',B)),cup=[1,-1].map(()=>put('x',cyl(66,12,'z',44),'steel',null,null,B)),rod=[1,-1].map(s=>k.bar('x',[60,TY,0],[60,TY,s*400],11,'steel',B));
+    const road=put('x',box(520,20,3400,4),'dark',[60,-10,0]),HW=230,hump=put('x',new THREE.PlaneGeometry(520,900,2,60).rotateX(-H),'black');{const p=hump.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,110*Math.exp(-((p.getZ(i)/HW)**2)));hump.geometry.computeVertexNormals()}hump.userData.noFrame=true;const bump=z=>110*Math.exp(-((z/(HW*1.15))**2));
+    return{angle:[66,10],box:[[-260,-20,-1750],[260,720,1750]],notes:{'One tube holds both springs':[70,TY+90,0],'A bump here pulls the tube':[90,Y+60,PV+260],'So this wheel is pushed down':[90,Y+60,-PV-260]},
+      pose(t){const c=t%5.2/5.2,z=lerp(2100,-2100,c),h=[bump(z-ZF),bump(z+ZF)];hump.position.set(60,1,z);hump.visible=Math.abs(z)<1650;const by=(h[0]+h[1])*.42;B.position.y=by;const lev=[1,-1].map((s,i)=>{const a=Math.asin(THREE.MathUtils.clamp((R+h[i]-(Y+by))/L,-.9,.9));arm[i].rotation.x=-s*a;W[i].position.set(150,R+h[i],s*(PV+L*Math.cos(a)));W[i].rotation.x=t*3.4;return s*PV+D*Math.sin(a)*s});
+        const sh=(lev[0]+lev[1])/2;T.position.set(60,TY,sh);[1,-1].forEach((s,i)=>{const cz=lev[i]-s*(PV-125);cup[i].position.set(60,TY,cz);sp[i].userData.stretch(V(60,TY,cz+s*6),V(60,TY,sh+s*284));k.aim(rod[i],V(60,TY,cz),V(60,TY,lev[i]))});return true}}},
+
+  'six-wheels'(k){const {put,cyl,box,group,lathe}=k,B=group(),body=paint(0x2f6f52),RF=205,RR=330;
+    put('x',skin([[2150,560,110,170,4,.05],[1960,620,100,330,5,.1],[1500,470,110,450,5,.16],[900,430,110,560,5,.2],[200,520,110,600,6,.2],[-600,560,110,600,6,.2],[-1200,400,130,560,5,.2],[-1700,240,190,470,4,.15]]),body,null,null,B);
+    // cockpit, seat, engine cover and wings
+    put('x',skin([[520,60,560,585,2.4,.1],[300,230,560,680,2.6,.3],[90,290,560,700,2.6,.3]]),pane(),null,null,B);put('x',box(470,60,620,28),'ink',[0,600,-160],null,B);put('x',k.ball(118),'white',[0,760,-230],null,B);put('x',box(190,62,60,26),'ink',[0,772,-142],null,B);put('x',box(400,190,150,70),'red',[0,610,-270],null,B);put('x',box(330,300,110,50),'dark',[0,680,-430],[-.3,0,0],B);{const g=group([0,680,110],B);g.rotation.x=-.45;put('x',k.ring(118,13,'z',40),'dark',null,null,g);put('x',box(220,24,12,5),'dark',null,null,g)}
+    put('x',skin([[-470,190,560,820,3,.3],[-700,230,540,870,3,.3],[-1100,150,520,740,3,.3],[-1500,70,440,560,3,.2]]),body,null,null,B);for(const s of[-1,1]){put('x',box(420,250,560,60),body,[s*560,320,-560],null,B);put('x',box(330,190,20,20),'ink',[s*560,325,-276],null,B);put('x',k.pipe(34,42,520,'z',32),'steel',[s*210,420,-1700],null,B)}
+    const wing=(w,c,m,p,r)=>{const g=new THREE.Shape();g.moveTo(-c/2,0);g.quadraticCurveTo(-c*.42,c*.13,-c*.1,c*.1);g.quadraticCurveTo(c*.3,c*.05,c/2,0);g.quadraticCurveTo(0,c*.0,-c/2,0);put('x',new THREE.ExtrudeGeometry(g,{depth:w,bevelEnabled:false,curveSegments:20}).translate(0,0,-w/2).rotateY(H),m,p,r,B)};
+    wing(1180,380,'yellow',[0,930,-1850],[-.22,0,0]);for(const s of[-1,1])put('x',box(14,260,470,6),body,[s*595,900,-1850],null,B);put('x',box(40,420,150,14),'dark',[0,700,-1790],null,B);put('x',box(1500,26,330,10),'yellow',[0,150,2090],[-.05,0,0],B);for(const s of[-1,1])put('x',box(14,130,380,6),body,[s*752,180,2080],null,B);
+    const F=[];for(const z of[1560,1080])for(const s of[-1,1]){const st=group([s*690,RF,z],B),sp=group(null,st);k.wheel(RF,210,sp,{side:s,n:6,r:RF*.62,mat:'gold'});for(const [y,q]of[[60,40],[-50,-40]])k.bar('x',[s*380,RF+y+20,z+q],[s*600,RF+y,z],12,'steel',B);const tie=k.bar('x',[s*380,RF,z-70],[s*600,RF,z-70],9,'orange',B);F.push({st,sp,s,z,tie})}
+    const Q=[-1,1].map(s=>{const g=group([s*730,RR,-1330],B);k.wheel(RR,400,g,{side:s,n:6,r:RR*.55,mat:'gold'});k.bar('x',[s*200,RR,-1330],[s*560,RR,-1330],24,'steel',B);return g});const road=ground(k,'iron',640);let z=0,last=0,a1=0,a2=0;
+    return{angle:[38,24],box:[[-960,0,-2100],[960,1080,2280]],control:dial('Steering',v=>v<45?'Right':v>55?'Left':'Straight'),notes:{'Four small wheels steer':[690,440,1330],'Two big wheels drive':[-730,680,-1330]},
+      pose(t,v,st){let a;if(st.play){a=Math.sin(t*1.1);st.onAuto?.(Math.round(50+50*a))}else a=v/50-1;const dt=Math.max(0,Math.min(.1,t-last));last=t;z+=dt*1100;a1+=dt*1100/RF;a2+=dt*1100/RR;road.set(0,z);for(const f of F){const q=a*.34*(f.z>1300?1:.78);f.st.rotation.y=q;f.sp.rotation.x=a1;const p=V(f.s*600,RF,f.z-70);k.aim(f.tie,V(f.s*380+q*70,RF,f.z-90),V(f.s*640-70*Math.sin(q),RF,f.z-70*Math.cos(q)))}for(const g of Q)g.rotation.x=a2;B.rotation.z=a*.012;return true}}},
 
   'variable-compression'(k){const {put,cyl,box,group,lathe,cut,pipe,see}=k,R=44,a=46,b=80,d=PI-.25,C=[88,-92],e=14,Lc=95,Lu=120,xp=-34,r=54,TOP=210.5;
     // crankshaft with its pin and counterweights

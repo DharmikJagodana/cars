@@ -77,6 +77,7 @@ sections:[
  ['alloy-wheel','Alloy wheel','Cast or forged aluminium.','Forged wheels are pressed under huge force, which makes them lighter and stronger but dearer than cast ones.',['steel-wheel','multi-piece-wheel'],'Most new cars'],
  ['multi-piece-wheel','Multi-piece wheel','A centre and barrel bolted together.','Each piece can be sized or replaced separately.',['alloy-wheel'],'Racing and custom cars'],
  ['wire-wheel','Wire wheel','Thin spokes held in tension.','Like a bicycle wheel, the hub hangs from the upper spokes. They need regular truing and usually an inner tube.',['steel-wheel'],'Classic sports cars'],
+ ['spare-wheel','Spare wheel and jack','Gets you home after a puncture.','Many cars carry a thin spare for short, slow trips, or only a repair kit. Lift the car on firm, level ground, at the points shown in the handbook, and never get under a car held up by a jack.',['wheel-nuts','run-flat','tyre-valve'],null],
  ['aero-wheel','Aero wheel','A smooth face that cuts drag.','It helps electric cars go further on a motorway.',['spokes'],'Many electric cars'],
  ],
  faq:[['Are alloy wheels better than steel?','They are usually lighter and look better. Steel is cheaper and shrugs off potholes and salt. For winter tyres, steel wheels make good sense.'],

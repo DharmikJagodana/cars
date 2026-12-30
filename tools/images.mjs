@@ -4,7 +4,7 @@ import {chromium} from 'playwright';import sharp from 'sharp';import {writeFile,
 import {serve,FLAGS} from './serve.mjs';import {topics} from '../src/data/topics.mjs';import site from '../src/site.config.mjs';
 const IMG='public/img/'+site.files,OG='public/og/'+site.files;
 const re=new RegExp(process.argv[2]||'.'),s=await serve(),b=await chromium.launch({args:FLAGS,executablePath:process.env.CHROMIUM||undefined});
-for(const d of[IMG+'/stage',OG])await mkdir(d,{recursive:true});
+for(const d of[IMG+'/stage',IMG+'/thumb',OG])await mkdir(d,{recursive:true});
 const drawn=JSON.parse(await readFile('src/data/drawn.json','utf8'));
 // a good moment to show for scenes that move: seconds into the movement
 const AT={doors:2,'doors-types':2,'interior-airbags':1.6,'suspension-steering':1.2,'engine-four-strokes':1.1,'lights-signals':.3};
@@ -12,6 +12,8 @@ const pages=[...topics.flatMap(t=>[{n:t.id,u:t.url,title:t.title,topic:t.name},.
 const css=await readFile('dist/index.html','utf8').then(h=>h.match(/href="([^"]+\.css)"/)[1]);
 const card=async(p,x,pic)=>{await p.setViewportSize({width:1200,height:630});await p.goto(s.url+'/about/');await p.setContent(`<html><head><base href="${s.url}/"><link rel="stylesheet" href="${css}"><style>${x.home?'.r{background:#c4161c}':''}body{width:1200px;height:630px;display:grid;grid-template-columns:500px 700px;background:#d9d9d4;color:#141414;overflow:hidden}.l{background:#c4161c;color:#fff;padding:52px 46px;display:flex;flex-direction:column}.l b{font:700 34px/1 var(--cond)}h1{font-size:${x.title.length>42?64:76}px;margin:auto 0;line-height:1}.l span{font-size:24px;font-weight:600}.r{position:relative;overflow:hidden}.r img{position:absolute;inset:0;width:100%;height:100%;object-fit:${x.home?'cover':'contain'}}</style></head><body><div class="l"><b>${x.home?'':x.topic}</b><h1>${x.title}</h1><span>${site.name}</span></div><div class="r">${pic}</div></body></html>`,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);
   await sharp(await p.screenshot()).jpeg({quality:82,mozjpeg:true}).toFile(`${OG}/${x.n}.jpg`)};
+// small pictures for lists: see-through, so one file suits light and dark
+const small=async(url,f,trim)=>{let i=sharp(Buffer.from(url.split(',')[1],'base64'));if(trim)i=sharp(await i.trim({threshold:40}).toBuffer());await i.resize(192,120,{fit:trim?'contain':'cover',background:'#0000'}).webp({quality:78,alphaQuality:80}).toFile(`${IMG}/thumb/${f}.webp`)};
 const data=buf=>'data:image/png;base64,'+buf.toString('base64');
 // home-page pictures come as AVIF, with WebP for older browsers
 const both=(buf,f,q)=>Promise.all([sharp(buf).webp({quality:q,alphaQuality:90}).toFile(`${IMG}/${f}.webp`),sharp(buf).avif({quality:56,effort:6}).toFile(`${IMG}/${f}.avif`)]);
@@ -24,6 +26,9 @@ async function one(x){const p=await b.newPage({viewport:{width:1200,height:900},
     pic=`<img src="${data(await readFile(IMG+'/hero.webp'))}" style="inset:auto;width:1060px;height:auto;left:-370px;top:10px">`.replace('image/png','image/webp')}
   else{await p.goto(s.url+x.u);await p.addStyleTag({content:'.stage{position:fixed!important;inset:0;width:1200px;height:900px!important;z-index:99}.bar,.tags,.strokes,.wait{display:none!important}'});await p.waitForFunction(()=>window.carStage||document.querySelector('.stage.failed'),null,{timeout:60000});await p.evaluate(async()=>{const {view,state}=carStage;await view.S.wait?.(state);state.onReady()});await p.waitForTimeout(100);
     const shot=()=>p.evaluate(T=>{const {view,state}=carStage;view.stop();state.play=true;view.seek(0);view.show(true);for(let i=0;i<4;i++)view.step(T/4);return view.ren.domElement.toDataURL('image/png')},AT[x.n]??1.2);
+    await small(await shot(),x.n,x.s?.alone);
+    if(x.s?.pictured)for(const q of x.s.parts){await p.evaluate(async id=>{const {view,state}=carStage;state.part=id;view.show(true);for(let i=0;i<80&&!view.S.standOf(state);i++)await new Promise(r=>setTimeout(r,50));const w=view.S.wait?.(state);if(w){await w;view.show(true)}},q.id);await small(await shot(),q.id,true)}
+    if(x.s?.pictured)await p.evaluate(()=>{carStage.state.part=null;carStage.view.show(true)});
     drawn[x.n]=await p.evaluate(()=>{const d=JSON.parse(document.getElementById('stage').dataset.stage);return d.ids.filter(i=>carStage.view.drawn.has(i))});
     for(const [m,bg]of[['','#d9d9d4'],['-dark','#1c1c1b']]){if(m){await p.emulateMedia({colorScheme:'dark'});await p.waitForTimeout(50)}const buf=Buffer.from((await shot()).split(',')[1],'base64');const im=await sharp(buf).flatten({background:bg}).resize(1200,900).toBuffer();await sharp(im).webp({quality:76}).toFile(`${IMG}/stage/${x.n}${m}.webp`);if(!m)pic=`<img src="data:image/webp;base64,${(await readFile(`${IMG}/stage/${x.n}.webp`)).toString('base64')}">`}
     await p.emulateMedia({colorScheme:'light'})}

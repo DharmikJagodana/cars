@@ -1,0 +1,6 @@
+---
+// A small picture beside a name in a list. The name says it all, so the picture has no text of its own.
+import site from '../site.config.mjs';
+const {name}=Astro.props;
+---
+<img class="thumb" src={`/img/${site.files}/thumb/${name}.webp`} alt="" width="192" height="120" loading="lazy" decoding="async">

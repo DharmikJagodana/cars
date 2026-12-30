@@ -50,6 +50,7 @@ if(only.includes('use')){const open=async(p,o={})=>{const c=await b.newContext({
     await tap('Doors');await g.waitForURL('**/doors/');await tap('Home');await g.waitForURL(s.url+'/');
     await tap('Engine');await g.waitForURL('**/engine/');await tap('Battery and power lines');await g.waitForURL('**/engine/battery-and-starting/');await g.click('#battery summary');ok(await g.isVisible('#battery .does'),n+'find what the battery does');
     await g.fill('#q','battery');await g.waitForSelector('#hits a');ok(/^Car battery/.test(await g.locator('#hits b').first().textContent()),n+'search puts the ordinary thing first');
+    for(const [q,a]of[['handbrake','Parking brake'],['sat nav','Central screen'],['weird cars','Unique cars']]){await g.fill('#q',q);ok(await g.waitForFunction(a=>document.querySelector('#hits b')?.textContent===a,a,{timeout:5000}).then(()=>1,()=>0),n+'search understands '+q)}await g.fill('#q','battery');await g.waitForFunction(()=>/^Car battery/.test(document.querySelector('#hits b')?.textContent));
     await g.fill('#q','airbag');await g.locator('#hits a').first().click();await g.waitForURL(/airbag/);await g.click('.next a');await g.waitForURL(/dashboard/);
     await g.click('#menu');await g.locator('#topics').getByText('Lights and visibility').click();await g.waitForURL('**/lights/');await g.close()}
   g=await open('/');await g.waitForFunction(()=>window.hero,null,{timeout:60000});await g.close();console.log('use: controls, search, menu, no scripts, newcomer tasks')}

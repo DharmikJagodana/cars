@@ -21,7 +21,7 @@ const ld=[{'@type':'Article','@id':url+'#article',headline:section.title,descrip
     <h2 id="parts" class="ask">{section.id==='unique-cars'?'Pick a car to see its idea':kinds?'Pick a type to see it':'Pick a part to see it'}</h2>
     {section.drawings&&figureKey[section.id]&&<p class="key">{figureKey[section.id]}</p>}
     <div class="parts">{first.map(p=><Part p={p} section={section}/>)}</div>
-    {more.length>0&&<details class="rest"><summary>Show {more.length} more {kinds?'types':'parts'}</summary><div class="parts">{more.map(p=><Part p={p} section={section}/>)}</div></details>}
+    {more.length>0&&<details class="rest"><summary>Show {more.length} more {section.id==='unique-cars'?'cars':kinds?'types':'parts'}</summary><div class="parts">{more.map(p=><Part p={p} section={section}/>)}</div></details>}
     {section.safety&&<aside class="safety" aria-labelledby="safe"><h2 id="safe">Stay safe</h2><p>{section.safety}</p></aside>}
     <Foot section={section}/>
   </article>

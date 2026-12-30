@@ -54,6 +54,7 @@ article h1{margin-top:6px}.lead{font-size:21px;line-height:1.4;margin-top:10px}
 .go a,summary{position:relative;display:flex;align-items:center;min-height:52px;padding:9px 40px 9px 0;font:600 18px/1.25 Barlow,Arial,sans-serif;text-decoration:none;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary h3,summary h2{font:inherit;margin:0}
 .go a::after,summary::after{content:"";position:absolute;right:8px;top:50%;width:10px;height:10px;margin-top:-6px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}summary::after{transform:rotate(135deg);margin-top:-9px}details[open]>summary::after{transform:rotate(-45deg);margin-top:-3px}
+.go a:has(.thumb),summary:has(.thumb){min-height:72px;padding-top:6px;padding-bottom:6px}.thumb{flex:none;display:block;width:96px;height:60px;margin-right:14px;object-fit:contain;background:var(--stage)}
 .go a:hover,summary:hover{color:var(--red)}
 details>div{padding:0 0 18px}details>div>:first-child{margin-top:0}details p{margin-top:8px}
 .part[open]{border-top-color:transparent;box-shadow:inset 0 3px var(--red)}.part[open]>summary{color:var(--red);font-size:22px;font-weight:700;font-family:var(--cond)}.part .does{font-size:19px;line-height:1.4}
@@ -91,7 +92,7 @@ details>div{padding:0 0 18px}details>div>:first-child{margin-top:0}details p{mar
 .slide input::-webkit-slider-thumb{appearance:none;width:24px;height:38px;background:#fff;border:0;box-shadow:0 0 0 5px var(--poster)}.slide input::-moz-range-thumb{width:24px;height:38px;background:#fff;border:0;border-radius:0;box-shadow:0 0 0 5px var(--poster)}
 .hero :focus-visible{outline-color:#fff}
 .home h2{font-size:clamp(32px,3.4vw,46px)}.pick{padding:clamp(32px,4.5vw,72px) var(--gap);scroll-margin-top:0}.pick ul{margin-top:clamp(18px,2.4vw,34px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,26px)}
-.pick li a{display:block;height:100%;background:var(--stage);padding:14px 18px 16px;text-decoration:none}.pick li a:hover{background:var(--red);color:var(--on)}.pick img{display:block;width:100%;height:auto;aspect-ratio:2;object-fit:contain}.pick h3{font-size:clamp(21px,2vw,28px);margin-top:8px}.or{margin-top:28px;font-size:19px}
+.pick li a{display:block;height:100%;background:var(--stage);padding:14px 18px 16px;text-decoration:none}.pick li a:hover{background:var(--red);color:var(--on)}.pick img{display:block;width:100%;height:auto;aspect-ratio:2;object-fit:contain}.pick h3{font-size:clamp(21px,2vw,28px);margin-top:8px}.sub{margin-top:clamp(36px,4vw,60px)}.home .sub{font-size:clamp(27px,2.4vw,34px)}.pick .kinds{grid-template-columns:repeat(4,minmax(0,1fr))}.kinds .thumb{width:100%;height:auto;aspect-ratio:1.6;margin:0}.or{margin-top:28px;font-size:19px}
 .wide{padding:0 var(--gap) clamp(36px,5vw,72px);max-width:calc(760px + 2*var(--gap));margin-top:0}.wide>h2{font-size:30px}
 
 /* footer */
@@ -101,7 +102,7 @@ details>div{padding:0 0 18px}details>div>:first-child{margin-top:0}details p{mar
   .page{display:block}.stage{top:0;z-index:5;height:40svh;min-height:260px}.view .start{bottom:12px}.js .stage:not(.live){min-height:0;height:min(40svh,75vw)}.view img{object-fit:cover}
   .bar{padding:0 6px;flex-wrap:nowrap}.bar button{padding:0 10px}.bar label span{display:none}.bar output{min-width:0;font-size:15px;white-space:nowrap}.zoom{display:none}#play{min-width:66px}.tags button,.tags span{font-size:14px;min-height:28px;padding:3px 7px}.strokes{font-size:13px;top:6px;left:6px;right:6px}
   article{padding-top:8px}.ask{margin-top:20px}#topics ul{grid-template-columns:1fr 1fr}}
-@media(max-width:700px){#search{flex:1 1 0;min-width:0;margin-left:4px}#top{padding-right:14px}#q{padding:0 8px}#brand{padding-left:16px;font-size:21px;padding-right:8px}#menu{padding:0 11px}#top{gap:0}.hero{height:64svh;min-height:430px}.hero img{object-position:50% 78%}.say h1{font-size:46px}.slide{gap:10px;bottom:10px}.slide label,.slide span{font-size:15px}.slide input{flex:1 1 60px}.tag{font-size:21px;padding:5px 12px 6px}.letter{grid-template-columns:1fr}.pick ul{grid-template-columns:1fr 1fr;gap:10px}.pick li:first-child{grid-column:1/-1}.pick li a{padding:8px 12px 12px}.pick h3{line-height:1.1}}
+@media(max-width:700px){#search{flex:1 1 0;min-width:0;margin-left:4px}#top{padding-right:14px}#q{padding:0 8px}#brand{padding-left:16px;font-size:21px;padding-right:8px}#menu{padding:0 11px}#top{gap:0}.hero{height:64svh;min-height:430px}.hero img{object-position:50% 78%}.say h1{font-size:46px}.slide{gap:10px;bottom:10px}.slide label,.slide span{font-size:15px}.slide input{flex:1 1 60px}.tag{font-size:21px;padding:5px 12px 6px}.letter{grid-template-columns:1fr}.pick ul{grid-template-columns:1fr 1fr;gap:10px}.pick .kinds{grid-template-columns:1fr 1fr}.pick ul:not(.kinds) li:first-child{grid-column:1/-1}.pick li a{padding:8px 12px 12px}.pick h3{line-height:1.1}}
 @media(max-width:480px){#topics a{font-size:21px;padding:11px 6px 11px 12px}}
 /* pages without a sticky stage need no extra space above a jump target; very low windows (or strong zoom) get a stage that scrolls away */
 @media(max-width:899px){html:not(:has(.stage)){scroll-padding-top:12px}}

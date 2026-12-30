@@ -22,6 +22,11 @@ export function buildSystems(E){
   // turned parts along z, y or any axis; many equal small pieces as one; a flat strap round a rounded box
   const tz=(pts,n=44,a0=0,a1=PI*2)=>lathe(pts,n,a0,a1).rotateX(PI/2),many=(geo,at)=>merge(at.map(p=>geo.clone().translate(...p))),rr=(w,q,k)=>{const s=new THREE.Shape(),x=w/2,y=q/2;s.moveTo(-x+k,-y);s.lineTo(x-k,-y);s.absarc(x-k,-y+k,k,-PI/2,0);s.lineTo(x,y-k);s.absarc(x-k,y-k,k,0,PI/2);s.lineTo(-x+k,y);s.absarc(-x+k,y-k,k,PI/2,PI);s.lineTo(-x,-y+k);s.absarc(-x+k,-y+k,k,PI,PI*1.5);return s};
   const band=(w,q,k,t,d)=>{const s=rr(w+t*2,q+t*2,k+t);s.holes.push(new THREE.Path(rr(w,q,k).getPoints(16)));return extr(s,d,1)};
+  // a small sensor: threaded nose, hexagon, body and plug, pointing up its own y axis
+  const sensor=(part,p,rot=null,k=1,mt='brass')=>{const g=new THREE.Group();g.position.set(...p);if(rot)g.rotation.set(...rot);root.add(g);const th=[[0,-16*k],[5*k,-16*k]];for(let i=0;i<5;i++)th.push([6.6*k,(-15+i*2.6)*k],[5.6*k,(-13.7+i*2.6)*k]);th.push([5.6*k,0],[0,0]);put(part,lathe(th,20),mt,null,null,g);put(part,cy(11*k,7*k,6),mt,[0,3.5*k,0],null,g);put(part,lathe([[0,7*k],[8*k,7*k],[8*k,16*k],[9.5*k,17*k],[9.5*k,19*k],[7*k,20*k],[0,20*k]],24),'dark',null,null,g);put(part,box(17*k,16*k,13*k,3*k),'dark',[0,27*k,0],null,g);put(part,box(5*k,8*k,3*k,1),'black',[0,28*k,7.4*k],null,g);return g};
+  // a swept, twisted blade that grows out of a hub along +x; the shaft is z
+  const blade=(r0,r1,w0,w1,sweep,tw0,tw1,t=3)=>{const N=12,M=6,P=[],I=[];for(const f of[1,-1])for(let i=0;i<=N;i++){const u=i/N,q=r0+(r1-r0)*u,w=w0+(w1-w0)*u,a=sweep*u*u,tw=tw0+(tw1-tw0)*u;for(let j=0;j<=M;j++){const v=j/M-.5,c=v*w,an=a+c*Math.cos(tw)/q,z=c*Math.sin(tw)+(.25-v*v)*w*.22+f*t/2*Math.sqrt(1.02-4*v*v);P.push(q*Math.cos(an),q*Math.sin(an),z)}}
+    const L=(N+1)*(M+1);for(let f=0;f<2;f++)for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=f*L+i*(M+1)+j,b=a+M+1;f?I.push(a,a+1,b,b,a+1,b+1):I.push(a,b,a+1,a+1,b,b+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
   // a rolled steel can along z: cones at the ends, a raised seam at each joint, shallow ribs between
   const can=(L,R,r0,cone,ribs=3)=>{const p=[[r0,-L/2-cone],[r0+1,-L/2-cone+6],[R-4,-L/2-2],[R+4,-L/2],[R+4,-L/2+7],[R,-L/2+9]];for(let i=1;i<=ribs;i++){const z=-L/2+i*L/(ribs+1);p.push([R,z-9],[R+2.6,z-4],[R+2.6,z+4],[R,z+9])}p.push([R,L/2-9],[R+4,L/2-7],[R+4,L/2],[R-4,L/2+2],[r0+1,L/2+cone-6],[r0,L/2+cone]);return tz(p)};
   // a two-bolt flange with a gasket, square to z
@@ -98,47 +103,47 @@ export function buildSystems(E){
   const RZ=640;
   const tubes=[];for(let i=0;i<34;i++)tubes.push(new THREE.BoxGeometry(520,4,26).translate(0,-66+i*12.2,0));put('radiator',merge(tubes),'alu',[0,0,RZ]);
   const fins=[];for(let i=0;i<86;i++)fins.push(new THREE.BoxGeometry(1.2,406,20).translate(-257+i*6.05,136,0));put('radiator',merge(fins),'fin',[0,0,RZ]);
-  for(const s of[-1,1])put('radiator',box(44,440,52,12),'black',[s*282,136,RZ]);
-  put('radiator-cap',cy(20,20,28),'steel',[282,366,RZ]);put('radiator-cap',cy(26,8,8),'alu',[282,378,RZ]);
-  put('cooling-fan',extr((()=>{const s=poly([[-258,-196],[258,-196],[258,206],[-258,206]]);s.holes.push(new THREE.Path().absarc(0,0,176,0,PI*2,true));return s})(),16,2),'black',[0,130,RZ-34]).userData.part='fan-shroud';
+  for(const s of[-1,1]){put('radiator',box(44,440,52,12),'black',[s*282,136,RZ]);put('radiator',many(box(50,5,58,2),[...Array(8)].map((_,i)=>[0,-175+i*50,0])),'black',[s*282,136,RZ]);put('radiator',box(22,14,20,4),'black',[s*282,-92,RZ]);put('radiator',new THREE.CylinderGeometry(24,24,26,32).rotateX(PI/2),'black',[s*282,s>0?-40:322,RZ-34])}for(const y of[-76,348])put('radiator',box(524,10,46,3),'alu',[0,y,RZ]);
+  put('radiator-cap',lathe([[14,0],[18,0],[18,14],[26,16],[26,20],[14,20]],36),'brass',[282,354,RZ]);put('radiator-cap',lathe([[0,20],[28,20],[30,22],[30,28],[24,32],[12,33],[10,36],[0,36]],40),'steel',[282,354,RZ]);for(const q of[-1,1])put('radiator-cap',box(16,8,18,3),'steel',[282+q*32,379,RZ]);
+  put('cooling-fan',extr((()=>{const s=poly([[-258,-196],[258,-196],[258,206],[-258,206]]);s.holes.push(new THREE.Path().absarc(0,0,176,0,PI*2,true));return s})(),16,2),'black',[0,130,RZ-34]).userData.part='fan-shroud';put('fan-shroud',tz([[176,-52],[182,-54],[184,-20],[200,-6],[200,0],[176,0]],72),'black',[0,130,RZ-34]);
   const fan=new THREE.Group();fan.position.set(0,130,RZ-46);root.add(fan);
-  put('cooling-fan',zc(46,46,34),'dark',null,null,fan,false);
-  for(let i=0;i<7;i++){const a=i/7*2*PI,b=put('cooling-fan',box(126,54,5,2),'dark',[Math.cos(a)*104,Math.sin(a)*104,0],null,fan,false);b.rotation.set(0,0,a);b.rotateX(.5)}
+  put('cooling-fan',tz([[0,-22],[34,-22],[44,-16],[48,-6],[48,18],[44,18],[42,-4],[0,-4]],48),'dark',null,null,fan,false);put('cooling-fan',tz([[166,-9],[171,-9],[171,11],[166,11],[166,-9]],80),'dark',null,null,fan,false);
+  {const L=[],b=blade(44,168,52,74,-.42,.85,.42);for(let i=0;i<7;i++)L.push(b.clone().rotateZ(i/7*2*PI));put('cooling-fan',merge(L),'dark',null,null,fan,false)}
   spin.push({o:fan,speed:7});
-  for(let i=0;i<4;i++){const a=i*PI/2+.4;put('fan-shroud',box(140,10,8,3),'black',[Math.cos(a)*112,130+Math.sin(a)*112,RZ-72],[0,0,a])}
-  put('cooling-fan',zc(36,36,30),'steel',[0,130,RZ-78]);
-  put('water-pump',zc(44,40,26),'alu',[0,165,336]);const wp=new THREE.Group();wp.position.set(0,165,356);root.add(wp);
-  put('water-pump',zc(46,46,20),'dark',null,null,wp,false);for(let i=0;i<4;i++)put('water-pump',zc(5,5,4,6),'steel',[22*Math.cos(i*PI/2),22*Math.sin(i*PI/2),11],null,wp,false);
+  for(let i=0;i<4;i++){const a=i*PI/2+.4;put('fan-shroud',box(146,9,14,3),'black',[Math.cos(a)*109,130+Math.sin(a)*109,RZ-84],[0,0,a])}
+  put('cooling-fan',tz([[0,-20],[30,-20],[36,-14],[36,12],[42,14],[42,18],[0,18]]),'steel',[0,130,RZ-88]);put('cooling-fan',box(20,16,12,3),'dark',[18,150,RZ-108]);
+  put('water-pump',tz([[0,-20],[52,-20],[54,-16],[54,-8],[42,-4],[30,8],[26,16],[0,16]]),'alu',[0,165,334]);put('water-pump',many(zc(8,8,14,20),[0,1,2,3,4,5].map(i=>[54*Math.cos(i*PI/3+.3),54*Math.sin(i*PI/3+.3),0])),'alu',[0,165,322]);put('water-pump',many(zc(6,6,6,6),[0,1,2,3,4,5].map(i=>[54*Math.cos(i*PI/3+.3),54*Math.sin(i*PI/3+.3),0])),'steel',[0,165,332]);const wp=new THREE.Group();wp.position.set(0,165,356);root.add(wp);
+  {const q=[[0,-4],[20,-4],[24,-8],[40,-8],[46,-10]];for(let i=0;i<4;i++)q.push([46,-9+i*5],[43,-7+i*5],[46,-5+i*5]);q.push([46,10],[40,10],[38,2],[20,2],[18,6],[0,6]);put('water-pump',tz(q,48),'dark',null,null,wp,false)}for(let i=0;i<4;i++)put('water-pump',zc(5,5,4,6),'steel',[12*Math.cos(i*PI/2),12*Math.sin(i*PI/2),8],null,wp,false);
   spin.push({o:wp,ratio:66/46});
-  put('thermostat',box(56,46,46,14),'alu',[0,262,318]);put('thermostat',cy(20,10,24),'brass',[0,288,318]);
+  put('thermostat',tz([[0,-24],[40,-24],[40,-17],[33,-15],[31,-4],[24,10],[21,30],[23,32],[23,36],[17,36],[0,36]]),'alu',[0,264,306]);for(const q of[-1,1]){put('thermostat',zc(10,10,9,20),'alu',[q*42,264,286]);put('thermostat',zc(6.5,6.5,8,6),'steel',[q*42,264,294])}put('thermostat',tz([[0,-26],[8,-26],[9,-8],[14,-4],[26,-3],[26,0],[0,0]]),'brass',[0,264,282]);put('thermostat',(()=>{const c=[];for(let i=0;i<=70;i++){const a=i/70*2*PI*5;c.push(V(14*Math.cos(a),14*Math.sin(a),-4-i*.36))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c),140,1.6,6)})(),'steel',[0,264,282]);
   const top=pipe('radiator-hoses',[[0,264,340],[0,268,400],[-60,300,450],[-180,322,520],[-268,322,600],[-282,322,626]],20,'rubber',20);
   const low=pipe('radiator-hoses',[[282,-40,626],[270,-46,560],[190,-60,480],[80,60,430],[-46,120,400],[-52,160,360],[-36,165,338]],20,'rubber',20);
-  put('expansion-tank',box(120,110,100,22),'clear',[390,330,560]);put('expansion-tank',box(110,54,90,16),'coolant',[390,306,560]);put('expansion-tank',cy(24,20,24),'blue',[390,394,560]);
+  put('expansion-tank',box(120,110,100,22),'clear',[390,330,560]);put('expansion-tank',box(110,54,90,16),'coolant',[390,306,560]);put('expansion-tank',band(120,110,22,3,5),'white',[390,330,558]);{const q=[[0,0],[27,0]];q.push([28,3],[28,17],[25,21],[0,21]);put('expansion-tank',lathe(q,40),'blue',[390,390,560]);put('expansion-tank',many(box(3,14,3,1),[...Array(20)].map((_,i)=>[28.5*Math.cos(i*PI/10),0,28.5*Math.sin(i*PI/10)])),'blue',[390,400,560]);put('expansion-tank',cy(20,10,28),'white',[390,386,560])}put('expansion-tank',many(box(30,2.5,2,1),[[0,0,0],[0,-34,0]]),'dark',[390,346,611]);for(const q of[-1,1])put('expansion-tank',box(16,16,8,3),'white',[390+q*66,372,560]);
   pipe('expansion-tank',[[300,366,RZ],[340,385,620],[380,384,585]],6,'rubber',10);anchors['expansion-tank']=V(390,340,560);
   for(const b of[0,1])for(let i=0;i<6;i++){const o=put('water-jacket',new THREE.CylinderGeometry(43.5,43.5,74,36,1,true),'coolant',[0,136,K.cylZ(i+1+6*b)],null,banks[b])}
-  put('coolant-temp-sensor',cy(8,20,6),'brass',[34,268,318],[0,0,-PI/2]);put('coolant-temp-sensor',box(20,16,16,3),'dark',[54,268,318]);
+  sensor('coolant-temp-sensor',[34,268,312],[0,0,-PI/2],.9);
   const cold=[];for(let i=0;i<5;i++){const y=-40+i*88;flow('cooling',curve([[-262,y+20,RZ+16],[-240,y,RZ+16],[240,y,RZ+16],[262,y-10,RZ+16]]),'cooldown',{speed:120,gap:60,r:7})}
   flow('cooling',top,'hot',{speed:190,gap:50,r:12,skin:22});flow('cooling',low,'cold',{speed:190,gap:50,r:12,skin:22});
   for(const s of[-1,1])flow('cooling',curve([[0,165,330],[s*30,120,290],[s*64,110,200],[s*64,112,-230],[s*92,170,-240],[s*92,190,200],[s*50,240,290],[0,262,318]]),'warmup',{speed:190,gap:46,r:7});
 
   // ---------- oil: pump, pickup, filter, galleries, level ----------
   put('engine-oil',new THREE.BoxGeometry(136,24,540),'oil',[0,-88,0]);
-  put('oil-pump',box(74,40,44,10),'alu',[0,-66,240]);
+  put('oil-pump',extr(poly(hull([...circ(-17,0,25),...circ(17,0,25)])),46,3),'alu',[0,-66,238]);put('oil-pump',extr(poly(hull([...circ(-17,0,31),...circ(17,0,31)])),6,1.5),'alu',[0,-66,216]);put('oil-pump',many(zc(4.5,4.5,6,6),[[-40,18,0],[40,18,0],[-40,-18,0],[40,-18,0]].map(q=>[q[0]*.86,q[1],0])),'steel',[0,-66,221]);
   const gears=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*15,-66,266);root.add(g);const pts=[];for(let i=0;i<40;i++){const a=i/40*2*PI,r=i%4<2?17.5:12.5;pts.push([r*Math.cos(a),r*Math.sin(a)])}
     put('oil-pump',extr(poly(pts),8),'steel',null,null,g,false);spin.push({o:g,ratio:s*.9});return g});
   pipe('oil-pickup',[[0,-74,216],[0,-84,170],[0,-92,110]],8,'steel',12);put('oil-pickup',new THREE.CylinderGeometry(16,30,12,28),'steel',[0,-95,104]);
-  put('oil-filter',zc(38,38,96,36),'red',[-142,-60,226]);put('oil-filter',zc(30,30,16,8),'steel',[-142,-60,282]);put('oil-filter',box(60,30,40,8),'alu',[-96,-58,262]);
+  put('oil-filter',tz([[0,-52],[24,-52],[32,-49],[37,-42],[38,-36],[38,34],[40,36],[40,42],[37,44],[0,44]],48),'red',[-142,-60,226]);put('oil-filter',many(new THREE.BoxGeometry(5,3,18),[...Array(16)].map((_,i)=>[36.5*Math.cos(i*PI/8),36.5*Math.sin(i*PI/8),-40])),'red',[-142,-60,226]);put('oil-filter',tz([[24,0],[33,0],[34,3],[33,6],[24,6]],40),'rubber',[-142,-60,269]);put('oil-filter',tz([[0,0],[42,0],[44,3],[44,10],[30,16],[0,16]],40),'alu',[-142,-60,275]);put('oil-filter',box(60,30,30,8),'alu',[-100,-58,276]);
   pipe('oil-galleries',[[-30,-62,250],[-60,-60,256],[-96,-58,262]],7,'copper',10);
   const riser=pipe('oil-galleries',[[-100,-46,250],[-80,20,262],[-30,70,264],[0,84,250]],7,'copper',10);
   pipe('oil-galleries',[[0,84,262],[0,84,0],[0,84,-300]],7,'copper',10);
   for(let i=0;i<7;i++){const z=i?K.pinZ(i-1)-45:270;pipe('oil-galleries',[[0,84,z],[0,60,z],[0,30,z]],4,'copper',8)}
   for(const s of[-1,1])pipe('oil-galleries',[[0,84,-300],[s*50,140,-298],[s*130,252,-292]],5,'copper',8);
   anchors['oil-galleries']=V(0,84,60);
-  put('drain-plug',cy(11,14,6),'brass',[40,-118,-60]);
+  put('drain-plug',lathe([[0,0],[13,0],[13,9],[0,9]],6),'brass',[40,-126,-60]);put('drain-plug',lathe([[0,0],[17,0],[17,3],[0,3]],32),'copper',[40,-117,-60]);{const q=[[0,0]];for(let i=0;i<6;i++)q.push([10,i*3.2],[8.4,i*3.2+1.6]);q.push([8.4,20],[0,20]);put('drain-plug',lathe(q,24),'steel',[40,-114,-60])}
   pipe('dipstick',[[118,-70,-120],[134,20,-128],[186,150,-150],[206,196,-160]],4.5,'steel',10);put('dipstick',new THREE.TorusGeometry(13,3.5,8,24),'yellow',[211,214,-162]);
-  {const p=E.w(1,-67,330);put('oil-filler-cap',cy(24,18,24),'dark',[p[0],p[1],-215],[0,0,-K.ALPHA[1]*K.RAD])}
-  put('pcv-valve',cy(9,30,16),'dark',[-96,330,-215]);pipe('pcv-valve',[[-96,344,-215],[-96,392,-220],[-72,404,-225]],7,'rubber',12);anchors['pcv-valve']=V(-96,335,-215);
-  put('oil-pressure-sensor',cy(9,26,6),'brass',[-96,-34,276]);put('oil-pressure-sensor',box(18,18,18,4),'dark',[-96,-14,276]);
+  {const p=E.w(1,-67,330);const g=new THREE.Group();g.position.set(p[0],p[1],-215);g.rotation.z=-K.ALPHA[1]*K.RAD;root.add(g);put('oil-filler-cap',lathe([[0,-12],[17,-12],[17,-2],[27,-2],[28,1],[28,12],[25,15],[0,15]],40),'dark',null,null,g);put('oil-filler-cap',box(44,13,11,4),'dark',[0,18,0],null,g);put('oil-filler-cap',many(box(4,11,4,1),[...Array(16)].map((_,i)=>[28*Math.cos(i*PI/8),6,28*Math.sin(i*PI/8)])),'dark',null,null,g)}
+  put('pcv-valve',lathe([[0,-16],[8,-16],[9,-10],[13,-9],[13,-4],[10,-3],[10,10],[7,13],[7,18],[0,18]],28),'dark',[-96,330,-215]);pipe('pcv-valve',[[-96,344,-215],[-96,392,-220],[-72,404,-225]],7,'rubber',12);anchors['pcv-valve']=V(-96,335,-215);
+  sensor('oil-pressure-sensor',[-96,-36,276]);
   flow('oil',curve([[0,-94,104],[0,-84,170],[0,-72,225],[-40,-62,252],[-96,-58,262],[-142,-60,226],[-104,-46,250],[-80,20,262],[-30,70,264],[0,84,250],[0,84,0],[0,84,-300]]),'oil',{speed:130,gap:34,r:9.5});
   for(let i=0;i<7;i++){const z=i?K.pinZ(i-1)-45:270;flow('oil',curve([[0,84,z],[0,30,z],[14,-10,z],[20,-84,z]]),'oil',{speed:90,gap:36,r:6})}
   for(const s of[-1,1])flow('oil',curve([[0,84,-300],[s*50,140,-298],[s*130,252,-292],[s*150,250,0],[s*150,240,240],[s*110,120,240],[s*70,-80,200]]),'oil',{speed:140,gap:46,r:6.5});
@@ -185,14 +190,14 @@ export function buildSystems(E){
   // ---------- engine computer, sensors, harness ----------
   const EC=[430,200,-160];
   put('ecu',box(150,40,190,6),'alu',EC);for(let i=0;i<9;i++)put('ecu',new THREE.BoxGeometry(130,14,5),'alu',[EC[0],EC[1]+26,EC[2]-72+i*18]);
-  put('ecu',box(24,30,120,4),'dark',[EC[0]-84,EC[1],EC[2]]);
-  put('crank-sensor',box(22,34,22,4),'dark',[-72,-52,344]);put('crank-sensor',zc(6,6,20,12),'steel',[-66,-38,350],[0,0,0]);
-  {const p=E.w(0,67,300);put('cam-sensor',zc(10,10,34,16),'dark',[p[0],p[1],352]);put('cam-sensor',box(24,18,14,3),'dark',[p[0],p[1],368])}
-  put('throttle-position-sensor',box(16,34,34,4),'orange',[90,400,302]);
-  put('knock-sensor',cy(15,14,28),'dark',[0,118,-60]);put('knock-sensor',cy(6,24,6),'steel',[0,124,-60]);
-  put('fuel-pressure-sensor',cy(8,22,6),'brass',[0,330,250]);put('fuel-pressure-sensor',box(16,14,16,3),'dark',[0,346,250]);
-  put('accelerator-pedal',box(54,96,10,6),'rubber',[-330,20,-650],[.5,0,0]);pipe('accelerator-pedal',[[-330,30,-640],[-330,80,-612],[-330,140,-596]],7,'steel',10);put('accelerator-pedal',box(60,64,46,6),'dark',[-330,146,-580]);
-  put('obd-port',box(70,26,34,6),'dark',[-200,150,-640]);put('obd-port',box(54,14,6,3),'blue',[-200,150,-659]);
+  for(const q of[-32,32]){put('ecu',box(26,30,56,4),'dark',[EC[0]-84,EC[1],EC[2]+q]);put('ecu',box(10,8,40,2),'black',[EC[0]-86,EC[1]+18,EC[2]+q])}for(const [x,z]of[[-1,-1],[1,-1],[-1,1],[1,1]]){put('ecu',box(24,6,22,3),'alu',[EC[0]+x*52,EC[1]-16,EC[2]+z*102]);put('ecu',cy(6,6,6),'steel',[EC[0]+x*52,EC[1]-10,EC[2]+z*105])}
+  {const g=new THREE.Group();g.position.set(-72,-52,348);g.rotation.z=.9;root.add(g);put('crank-sensor',lathe([[0,-26],[9,-26],[9,-4],[11,-3],[11,0],[9,1],[9,4],[0,4]],28),'dark',null,null,g);put('crank-sensor',extr((()=>{const q=poly(hull([...circ(0,0,13),...circ(24,0,9)]));q.holes.push(new THREE.Path().absarc(24,0,5,0,PI*2,true));return q})(),6,1).rotateX(-PI/2),'dark',[0,4,0],null,g);put('crank-sensor',cy(4.5,14,6),'steel',[24,8,0],null,g);put('crank-sensor',box(17,24,14,3),'dark',[-3,18,0],[0,0,.35],g)}
+  {const p=E.w(0,67,300);const g=new THREE.Group();g.position.set(p[0],p[1],346);g.rotation.x=PI/2;root.add(g);put('cam-sensor',lathe([[0,-26],[9,-26],[9,-4],[11,-3],[11,0],[9,1],[9,4],[0,4]],28),'dark',null,null,g);put('cam-sensor',extr((()=>{const q=poly(hull([...circ(0,0,13),...circ(24,0,9)]));q.holes.push(new THREE.Path().absarc(24,0,5,0,PI*2,true));return q})(),6,1).rotateX(-PI/2),'dark',[0,4,0],null,g);put('cam-sensor',cy(4.5,12,6),'steel',[24,8,0],null,g);put('cam-sensor',box(17,26,14,3),'dark',[0,18,-4],[-.5,0,0],g)}
+  put('throttle-position-sensor',lathe([[0,-7],[19,-7],[20,-5],[20,5],[15,8],[0,8]],36).rotateZ(-PI/2),'orange',[90,400,302]);for(const q of[-1,1]){put('throttle-position-sensor',box(8,13,13,3),'orange',[86,400+q*21,302]);put('throttle-position-sensor',new THREE.CylinderGeometry(4,4,6,6).rotateZ(PI/2),'steel',[92,400+q*22,302])}put('throttle-position-sensor',box(15,14,24,3),'dark',[92,400,324]);
+  put('knock-sensor',lathe([[7,-8],[17,-8],[18,-6],[18,6],[14,10],[7,10],[7,-8]],36),'dark',[0,118,-60]);put('knock-sensor',cy(9,6,6),'steel',[0,131,-60]);put('knock-sensor',cy(5,22,12),'steel',[0,124,-60]);put('knock-sensor',box(30,14,15,3),'dark',[28,120,-60]);
+  sensor('fuel-pressure-sensor',[0,326,250],null,.85);
+  {const g=new THREE.Group();g.position.set(-330,20,-650);g.rotation.x=.5;root.add(g);put('accelerator-pedal',box(54,110,9,4),'black',null,null,g);put('accelerator-pedal',many(box(46,5,5,2),[...Array(7)].map((_,i)=>[0,-42+i*14,0])),'rubber',[0,0,-6],null,g)}pipe('accelerator-pedal',[[-330,30,-640],[-330,80,-612],[-330,140,-596]],7,'steel',10);put('accelerator-pedal',box(52,64,46,10),'dark',[-330,146,-580]);put('accelerator-pedal',new THREE.CylinderGeometry(20,20,60,32).rotateZ(PI/2),'dark',[-330,140,-596]);put('accelerator-pedal',box(78,86,8,5),'dark',[-330,150,-556]);for(const [x,y]of[[-31,184],[31,184],[-31,116],[31,116]])put('accelerator-pedal',zc(6,6,12,6),'steel',[-330+x,y,-562]);put('accelerator-pedal',box(26,18,24,4),'black',[-330,184,-574]);
+  {const q=(w0,w1,y)=>poly([[-w0,-y],[w0,-y],[w1,y],[-w1,y]]),o=q(27,34,13);o.holes.push(new THREE.Path(q(23,30,10).getPoints().reverse()));put('obd-port',extr(o,34,1),'dark',[-200,150,-642]);put('obd-port',extr(q(22,29,9.6),20,.2),'blue',[-200,150,-632]);put('obd-port',many(box(3,4,3,.5),[...Array(8)].flatMap((_,i)=>[[-19+i*5.4,4,0],[-19+i*5.4,-4.5,0]])),'brass',[-200,150,-643]);put('obd-port',box(90,8,16,3),'dark',[-200,166,-640])}
   const eIn=[EC[0]-98,EC[1],EC[2]],hub=[250,340,-120];
   const wires=[[[90,416,302],[150,420,240]],[[0,456,-150],[90,452,-140]],[[-232,488,368],[-120,470,330],[110,460,250]],[[-140,482,364],[-60,476,330],[110,460,250]],[[58,268,318],[150,350,290],[200,400,200]],
     [[-90,268,376],[-60,330,372],[60,380,350],[180,420,240]],[[-72,-40,356],[-160,60,380],[-190,240,372],[-110,440,340],[120,462,250]],[[0,132,-60],[0,170,-316],[120,330,-330],[200,350,-220]],[[0,352,250],[60,372,290],[170,420,230]],

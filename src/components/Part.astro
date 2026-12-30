@@ -1,8 +1,8 @@
 ---
 // One part: its name, and everything about it once opened. Opening it also picks it on the 3D model.
-import {parts} from '../data/topics.mjs';import {figureFor} from '../data/figures.mjs';
+import {parts} from '../data/topics.mjs';import {figureFor} from '../data/figures.mjs';import Thumb from './Thumb.astro';
 const {p,section}=Astro.props,kinds=section.drawings||section.id==='types'||section.id==='gearboxes',link=l=>l.section===section?'#'+l.id:l.url;
 ---
-<details class="part" id={p.id} name="part"><summary>{section.drawings&&<span class="fig" set:html={figureFor(section.id,p)}/>}<h3>{p.name}</h3></summary>
+<details class="part" id={p.id} name="part"><summary>{section.drawings&&<span class="fig" set:html={figureFor(section.id,p)}/>}{section.pictured&&<Thumb name={p.id}/>}<h3>{p.name}</h3></summary>
 <div><p class="does">{p.does}</p><p>{p.more}</p>{p.example&&<p class="eg">Example: {p.example}</p>}
 <p class="links">{kinds?'See also':'Works with'} {p.links.map((l,i)=><i><a href={link(parts.get(l))}>{parts.get(l).name}</a>{i<p.links.length-1&&','}</i>)}</p></div></details>
