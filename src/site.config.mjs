@@ -9,6 +9,6 @@ export default {
   published:'2026-12-28',
   updated:'2026-12-30',
   // Pictures and models live in folders with this name. Change it here, and rename those folders, when they change, so that no browser or network shows an old copy.
-  files:'v5',
+  files:'v6',
   repo:null,
 };
