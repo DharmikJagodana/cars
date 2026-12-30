@@ -19,6 +19,13 @@ export function buildSystems(E){
   const cy=(r,l,n=32,r2=r)=>new THREE.CylinderGeometry(r2,r,l,n);            // upright
   const curve=pts=>new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'centripetal');
   const anchors={};
+  // turned parts along z, y or any axis; many equal small pieces as one; a flat strap round a rounded box
+  const tz=(pts,n=44,a0=0,a1=PI*2)=>lathe(pts,n,a0,a1).rotateX(PI/2),many=(geo,at)=>merge(at.map(p=>geo.clone().translate(...p))),rr=(w,q,k)=>{const s=new THREE.Shape(),x=w/2,y=q/2;s.moveTo(-x+k,-y);s.lineTo(x-k,-y);s.absarc(x-k,-y+k,k,-PI/2,0);s.lineTo(x,y-k);s.absarc(x-k,y-k,k,0,PI/2);s.lineTo(-x+k,y);s.absarc(-x+k,y-k,k,PI/2,PI);s.lineTo(-x,-y+k);s.absarc(-x+k,-y+k,k,PI,PI*1.5);return s};
+  const band=(w,q,k,t,d)=>{const s=rr(w+t*2,q+t*2,k+t);s.holes.push(new THREE.Path(rr(w,q,k).getPoints(16)));return extr(s,d,1)};
+  // a rolled steel can along z: cones at the ends, a raised seam at each joint, shallow ribs between
+  const can=(L,R,r0,cone,ribs=3)=>{const p=[[r0,-L/2-cone],[r0+1,-L/2-cone+6],[R-4,-L/2-2],[R+4,-L/2],[R+4,-L/2+7],[R,-L/2+9]];for(let i=1;i<=ribs;i++){const z=-L/2+i*L/(ribs+1);p.push([R,z-9],[R+2.6,z-4],[R+2.6,z+4],[R,z+9])}p.push([R,L/2-9],[R+4,L/2-7],[R+4,L/2],[R-4,L/2+2],[r0+1,L/2+cone-6],[r0,L/2+cone]);return tz(p)};
+  // a two-bolt flange with a gasket, square to z
+  const flange=(part,x,y,z,k=1)=>{for(const [d,mt]of[[-5,'ex'],[5,'ex'],[0,'copper']])put(part,extr((()=>{const s=poly(hull([...circ(0,0,30*k),...circ(-38*k,0,12*k),...circ(38*k,0,12*k)]));s.holes.push(new THREE.Path().absarc(0,0,20*k,0,PI*2,true));return s})(),mt==='ex'?8:2,.4),mt,[x,y,z+d]);for(const q of[-38,38]){put(part,zc(5*k,5*k,34*k,12),'steel',[x+q*k,y,z]);put(part,zc(9*k,9*k,7*k,6),'steel',[x+q*k,y,z+14*k]);put(part,zc(9*k,9*k,7*k,6),'steel',[x+q*k,y,z-14*k])}};
   const pipe=(part,pts,r,mat,n=16)=>{const c=curve(pts);const o=put(part,new THREE.TubeGeometry(c,Math.max(24,pts.length*10),r,n),mat);anchors[part]??=c.getPointAt(.5);return c};
   const flows=[],flow=(sys,c,color,o={})=>flows.push({sys,c,color,gap:46,speed:150,r:4.5,...o});
   const spin=[];                                                              // things that turn: {o, ratio | speed}
@@ -43,23 +50,24 @@ export function buildSystems(E){
 
   // ---------- fuel: tank, pump, lines, rail, injectors, vapour ----------
   const TZ=-1190,TY=120;
-  put('fuel-tank',box(620,170,330,46),'black',[0,TY,TZ]);
+  put('fuel-tank',box(620,170,330,46),'black',[0,TY,TZ]);for(const x of[-190,-20,150])put('fuel-tank',band(332,172,46,3,16).rotateY(PI/2),'black',[x,TY,TZ]);for(const x of[-255,215]){put('fuel-tank',band(336,176,48,4,34).rotateY(PI/2),'steel',[x,TY,TZ]);for(const q of[-1,1])put('fuel-tank',box(34,8,46,3),'steel',[x,TY+92,TZ+q*182])}
   put('fuel-level',new THREE.BoxGeometry(560,86,280),'fuel',[0,TY-36,TZ]).userData.part='fuel-tank';
-  put('fuel-pump',cy(46,12,36),'black',[-90,TY+92,TZ]);put('fuel-pump',cy(26,120,28),'alu',[-90,TY-2,TZ]);put('fuel-pump',cy(34,22,28),'white',[-90,TY-66,TZ]);
+  put('fuel-pump',cy(58,8,40),'steel',[-90,TY+89,TZ]);put('fuel-pump',lathe([[0,0],[46,0],[46,8],[40,14],[0,14]],40),'black',[-90,TY+92,TZ]);put('fuel-pump',many(cy(4,8,6),[0,1,2,3,4,5].map(i=>[52*Math.cos(i*PI/3),0,52*Math.sin(i*PI/3)])),'steel',[-90,TY+96,TZ]);put('fuel-pump',box(28,18,16,3),'dark',[-104,TY+114,TZ-14]);
+  put('fuel-pump',lathe([[0,-58],[24,-58],[26,-54],[26,-38],[28,-36],[28,-30],[26,-28],[26,34],[28,36],[28,42],[22,50],[9,54],[9,66],[0,66]],36),'alu',[-90,TY-6,TZ]);put('fuel-pump',lathe([[0,-10],[36,-10],[38,-6],[38,6],[34,10],[0,10]],36),'white',[-90,TY-72,TZ]);put('fuel-pump',many(cy(3,150,10),[[-34,0,0],[34,0,0]]),'steel',[-90,TY+8,TZ]);
   put('fuel-level-sender',new THREE.CylinderGeometry(3,3,122,8),'steel',[-4,TY-14,TZ],[0,0,-1.153]);put('fuel-level-sender',box(34,20,26,8),'orange',[50,TY+13,TZ]);
   put('fuel-level-sender',box(16,40,14,3),'dark',[-66,TY-38,TZ]);
   pipe('filler-neck',[[240,TY+60,TZ],[330,TY+120,TZ],[400,TY+210,TZ+10],[440,TY+290,TZ+20]],27,'black',20);
   put('filler-neck',new THREE.CylinderGeometry(36,36,24,32),'dark',[450,TY+310,TZ+23],[0,0,-.42]);put('filler-neck',box(12,30,8,3),'white',[456,TY+326,TZ+24],[0,0,-.42]);
-  put('fuel-filter',zc(26,26,110,28),'alu',[-90,-40,-820]);
+  put('fuel-filter',tz([[6,-82],[8,-80],[8,-62],[20,-58],[27,-52],[29,-50],[29,-44],[27,-42],[27,42],[29,44],[29,50],[27,52],[20,58],[8,62],[8,80],[6,82]]),'alu',[-90,-40,-820]);put('fuel-filter',band(56,56,27,3,22),'dark',[-90,-40,-820]);put('fuel-filter',box(10,34,22,3),'dark',[-90,2,-820]);put('fuel-filter',many(zc(10,10,10,6),[[0,0,-70],[0,0,70]]),'brass',[-90,-40,-820]);
   const fl=pipe('fuel-lines',[[-90,TY+100,TZ],[-90,TY+112,TZ+70],[-90,TY+90,TZ+185],[-90,-20,TZ+215],[-90,-40,-875],[-90,-40,-820],[-90,-40,-765],[-90,-60,-600],[-90,40,-440],[-60,240,-390],[-8,300,-330],[-7,312,-270]],6,'steel',10);
   for(const s of[-1,1])put('fuel-rail',zc(6.5,6.5,540,14),'steel',[s*7,312,0]);
   put('fuel-rail',box(34,16,14,4),'steel',[0,312,272]);
   put('fuel-pressure-regulator',cy(14,22,22),'brass',[0,334,-268]);put('fuel-pressure-regulator',cy(9,18,18),'steel',[0,350,-268]);
   for(let c=1;c<=12;c++){const s=K.bank(c)?1:-1,g=new THREE.Group();g.position.set(s*15,284,K.cylZ(c));g.rotation.z=s*.42;root.add(g);
     put('fuel-injectors',cy(4.6,18,14),'steel',[0,18,0],null,g);put('fuel-injectors',cy(6.2,22,14),'green',[0,0,0],null,g);put('fuel-injectors',cy(3.2,14,12),'steel',[0,-17,0],null,g);put('fuel-injectors',box(9,8,9,2),'dark',[-s*5,7,0],null,g)}
-  put('charcoal-canister',box(110,120,90,18),'dark',[-370,TY+20,TZ-10]);
+  put('charcoal-canister',box(110,120,90,18),'dark',[-370,TY+20,TZ-10]);put('charcoal-canister',many(box(6,104,96,2),[-36,-18,0,18,36].map(x=>[x,0,0])),'dark',[-370,TY+20,TZ-10]);put('charcoal-canister',box(118,12,98,4),'black',[-370,TY+72,TZ-10]);put('charcoal-canister',many(cy(9,26,20),[[0,0,0],[0,0,40],[34,0,20]]),'dark',[-370,TY+86,TZ-10]);
   const vap=pipe('charcoal-canister',[[-240,TY+88,TZ-60],[-300,TY+130,TZ-50],[-370,TY+110,TZ-10],[-370,TY+80,TZ-10]],6,'rubber',10);
-  put('purge-valve',box(34,30,48,6),'dark',[-120,420,-330]);put('purge-valve',zc(5,5,80,12),'dark',[-120,420,-330]);
+  put('purge-valve',lathe([[0,-18],[17,-18],[19,-14],[19,12],[14,18],[0,18]],32),'dark',[-120,424,-330]);put('purge-valve',box(20,18,22,3),'black',[-96,428,-330]);put('purge-valve',zc(5,5,80,12),'dark',[-120,420,-330]);
   const pv=pipe('purge-valve',[[-370,TY+80,TZ+36],[-370,TY+60,-1000],[-250,-20,-800],[-220,60,-520],[-160,360,-410],[-120,420,-370]],5,'rubber',10);
   pipe('purge-valve',[[-120,420,-290],[-110,424,-240],[-74,420,-200]],5,'rubber',10);anchors['purge-valve']=V(-120,420,-330);
   flow('fuel',fl,'fuel',{speed:190,gap:52,r:7.5});flow('fuel',curve([[-7,312,-270],[-7,312,270]]),'fuel',{speed:190,gap:44,r:7});
@@ -70,21 +78,21 @@ export function buildSystems(E){
   for(const s of[-1,1]){
     const X=s*196;
     pipe('downpipe',[[X,18,-360],[X,14,-400],[s*184,-30,-450],[s*170,-66,-490]],21,'ex',24);
-    put('flex-joint',zc(27,27,70,32),'steel',[s*166,-75,-528]);for(let i=0;i<9;i++)put('flex-joint',new THREE.TorusGeometry(27,2.6,8,32),'dark',[s*166,-75,-556+i*7]);
+    {const p=[];for(let i=0;i<=60;i++)p.push([28+3.4*Math.cos(i*PI/3),-30+i]);put('flex-joint',tz([[21,-46],[29,-44],[29,-30],...p,[29,30],[29,44],[21,46]],40),'steel',[s*166,-75,-530]);}flange('downpipe',s*168,-72,-494,.72);
     pipe('exhaust-pipe',[[s*166,-75,-560],[s*162,-76,-620]],21,'ex',24);
-    put('catalytic-converter',zc(25,58,46,36),'cat',[s*160,-76,-640]).rotation.y=0;
-    put('catalytic-converter',zc(58,58,170,40),'cat',[s*160,-76,-748]);put('catalytic-converter',zc(58,25,46,36),'cat',[s*160,-76,-856]);
-    put('heat-shields',new THREE.CylinderGeometry(78,78,250,32,1,true,-1.15,2.3).rotateX(-PI/2),'alu',[s*160,-72,-750]);
-    put('oxygen-sensors',cy(8,34,14),'steel',[s*166,-42,-600],[0,0,0]);put('oxygen-sensors',cy(10,14,6),'brass',[s*166,-50,-600]);
-    put('oxygen-sensors',cy(8,34,14),'steel',[s*160,-42,-900]);put('oxygen-sensors',cy(10,14,6),'brass',[s*160,-50,-900]);
+    put('catalytic-converter',can(180,60,22,44,2),'cat',[s*160,-76,-748]);put('catalytic-converter',box(56,2,60,1),'steel',[s*160,-14.5,-748]);
+    {const g=new THREE.CylinderGeometry(80,80,250,64,50,true,-1.2,2.4),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=1+.028*Math.sin(y*.26);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}g.computeVertexNormals();put('heat-shields',g.rotateX(-PI/2),'alu',[s*160,-72,-750]);for(const q of[-1,1])put('heat-shields',box(22,3,200,1),'alu',[s*160+q*84,-44,-750]);put('heat-shields',many(cy(5,6,6),[[-84,0,-80],[84,0,-80],[-84,0,80],[84,0,80]]),'steel',[s*160,-40,-750])}
+    for(const [x,z]of[[s*166,-600],[s*160,-900]]){put('oxygen-sensors',lathe([[0,0],[9,0],[9,16],[7,18],[7,34],[4,40],[0,40]],24),'steel',[x,-46,z]);put('oxygen-sensors',cy(5,12,16),'black',[x,-2,z])}put('oxygen-sensors',cy(10,14,6),'brass',[s*166,-50,-600]);
+    put('oxygen-sensors',cy(10,14,6),'brass',[s*160,-50,-900]);
     pipe('exhaust-pipe',[[s*160,-76,-878],[s*160,-78,-960]],21,'ex',24);
-    put('resonator',zc(42,42,190,36),'ex',[s*160,-80,-1050]);
+    put('resonator',can(170,44,21,20,3),'ex',[s*160,-80,-1050]);flange('exhaust-pipe',s*160,-78,-930,.72);
     pipe('exhaust-pipe',[[s*160,-80,-1144],[s*160,-80,-1300],[s*170,-60,-1400],[s*170,-40,-1470]],21,'ex',24);
-    for(const q of[-26,26])put('tailpipe',new THREE.CylinderGeometry(24,21,130,32,1,true).rotateX(-PI/2),'steel',[s*250+q*1.05,-40,-1705]);
+    for(const q of[-26,26])put('tailpipe',tz([[19,-70],[24,-66],[26.5,-64],[26.5,-61],[24,-58],[21,50],[19,50],[19,-70]],40),'steel',[s*250+q*1.05,-40,-1705]);
     for(const z of[-930,-1230]){put('exhaust-hangers',new THREE.TorusGeometry(24,3.5,8,28),'steel',[s*160,-79,z]);put('exhaust-hangers',box(16,46,12,5),'rubber',[s*160,-32,z])}
     flow('exhaust',curve([[s*212,100,200],[X,30,110],[X,20,0],[X,18,-360],[s*184,-30,-450],[s*166,-75,-530],[s*160,-76,-750],[s*160,-80,-1050],[s*160,-80,-1300],[s*170,-40,-1470],[s*230,-40,-1560],[s*250,-40,-1840]]),'exhaust',{speed:330,gap:58,r:9});
   }
-  put('muffler',box(700,130,180,56),'ex',[0,-40,-1560]);anchors['exhaust-pipe']=V(160,-78,-1230);
+  {const e=(w,q,k,d)=>extr(rr(w,q,k),d,3).rotateY(PI/2),M='muffler',O=[0,-40,-1560];put(M,e(176,126,62,690),'ex',O);for(const x of[-346,346])put(M,e(186,136,67,12),'ex',[x,-40,-1560]);for(const x of[-338,338])put(M,e(150,100,49,12),'ex',[x*1.045,-40,-1560]);for(let i=0;i<4;i++)put(M,e(181,131,64,16),'ex',[-210+i*140,-40,-1560]);put(M,box(660,3,8,1),'steel',[0,24,-1560]);for(const s of[-1,1])put(M,tz([[22,-14],[32,-10],[32,0],[24,4],[22,18]],32),'ex',[s*170,-40,-1466])}
+  anchors['exhaust-pipe']=V(160,-78,-1230);
 
   // ---------- cooling: radiator, fan, pump, thermostat, hoses ----------
   const RZ=640;
@@ -142,6 +150,7 @@ export function buildSystems(E){
   const alt=new THREE.Group();alt.position.set(...AL,356);root.add(alt);put('alternator',zc(30,30,20),'dark',null,null,alt,false);put('alternator',zc(8,8,26,6),'steel',null,null,alt,false);
   for(let i=0;i<10;i++){const a=i/10*2*PI;put('alternator',new THREE.BoxGeometry(20,4,5),'steel',[24*Math.cos(a),24*Math.sin(a),-20],[0,0,a+.5],alt,false)}
   put('alternator',zc(46,46,22),'alu',[...AL,322]);put('alternator',zc(46,46,22),'alu',[...AL,278]);put('alternator',zc(44,44,24),'copper',[...AL,300]);
+  {const L=[];for(let i=0;i<20;i++)L.push(new THREE.BoxGeometry(4,9,14).translate(0,46,0).rotateZ(i/20*PI*2));const g=merge(L);for(const z of[322,278])put('alternator',g,'dark',[...AL,z]);put('alternator',many(zc(4,4,66,10),[0,1,2,3].map(i=>[47*Math.cos(i*PI/2+.6),47*Math.sin(i*PI/2+.6),0])),'steel',[...AL,300])}
   put('voltage-regulator',box(48,34,16,4),'dark',[AL[0],AL[1]+6,262]);
   put('alternator',box(70,16,40,4),'alu',[AL[0]-66,AL[1]-28,296]);
   spin.push({o:alt,ratio:66/30});
@@ -150,11 +159,11 @@ export function buildSystems(E){
 
   // ---------- starting and power ----------
   const BX=430,BZ=330;
-  put('battery',box(170,150,250,8),'black',[BX,105,BZ]);put('battery',box(174,22,254,6),'dark',[BX,186,BZ]);put('battery',box(120,3,120,1),'white',[BX,198,BZ]);
+  put('battery',box(170,150,250,8),'black',[BX,105,BZ]);put('battery',box(182,14,262,5),'black',[BX,176,BZ]);put('battery',box(170,18,248,7),'dark',[BX,189,BZ]);put('battery',many(new THREE.BoxGeometry(3,106,5),[...Array(12)].flatMap((_,i)=>[[86,0,-110+i*20],[-86,0,-110+i*20]])),'black',[BX,96,BZ]);put('battery',box(2,62,150,.8),'white',[BX+88,104,BZ]);put('battery',many(cy(9,4,20),[0,1,2,3,4,5].map(i=>[0,0,i*36])),'black',[BX+30,199,BZ-90]);
+  {const c=curve([[BX+40,196,BZ-100],[BX+48,206,BZ-70],[BX+48,208,BZ+70],[BX+40,196,BZ+100]]);put('battery',new THREE.TubeGeometry(c,40,4,10),'dark')}
   for(let i=0;i<6;i++)for(let j=0;j<7;j++)put('battery-cells',new THREE.BoxGeometry(136,110,2),j%2?'copper':'fin',[BX,100,BZ-100+i*40-11+j*3.6]);
   put('battery-tray',box(196,14,276,5),'steel',[BX,22,BZ]);put('battery-tray',box(200,8,18,3),'steel',[BX,201,BZ-40]);for(const s of[-1,1])put('battery-tray',cy(4,180,10),'steel',[BX+s*96,112,BZ-40]);
-  put('battery-terminals',cy(10,22,20),'steel',[BX-50,206,BZ+92]);put('battery-terminals',cy(10,22,20),'steel',[BX-50,206,BZ-98]);
-  put('battery-terminals',box(38,14,30,5),'red',[BX-50,212,BZ+92]);put('battery-terminals',box(38,14,30,5),'dark',[BX-50,212,BZ-98]);
+  for(const [z,mt]of[[92,'red'],[-98,'dark']]){put('battery-terminals',lathe([[0,0],[11,0],[9.5,22],[0,22]],24),'steel',[BX-50,196,BZ+z]);put('battery-terminals',extr((()=>{const s=poly(hull([...circ(0,0,17),...circ(26,0,10)]));s.holes.push(new THREE.Path().absarc(0,0,10,0,PI*2,true));return s})(),13,2).rotateX(-PI/2),mt,[BX-50,207,BZ+z],[0,z>0?PI/2:-PI/2,0]);put('battery-terminals',zc(4,4,34,6).rotateY(PI/2),'steel',[BX-50,207,BZ+z-Math.sign(z)*20])}
   put('fuse-box',box(150,44,210,8),'dark',[BX,80,60]);put('fuse-box',box(154,30,214,8),'clear',[BX,116,60]);
   const fc=['red','blue','yellow','green','orange'];for(let i=0;i<4;i++)for(let j=0;j<9;j++)put('fuses',box(9,14,5,1.5),fc[(i*2+j)%5],[BX-56+i*17,109,60-86+j*13]);
   for(let i=0;i<5;i++)put('relays',box(30,28,30,3),i%2?'black':'white',[BX+36,116,60-80+i*36]);
@@ -165,10 +174,10 @@ export function buildSystems(E){
   const neg=pipe('ground-cable',[[BX-50,212,BZ-98],[BX-90,180,BZ-120],[310,40,190],[200,-20,130],[104,0,96]],9,'rubber',12);
   put('ground-cable',box(20,26,26,4),'brass',[100,0,96]);
   put('ground-cable',box(30,5,40,2),'steel',[BX+70,10,170]);pipe('ground-cable',[[BX-50,212,BZ-98],[BX-94,130,190],[BX-40,14,176],[BX+66,14,170]],8,'rubber',12);
-  put('starter-motor',zc(34,34,120,36),'black',[128,-74,-214]);put('starter-motor',zc(30,22,26,32),'alu',[128,-74,-280]);
-  put('starter-solenoid',zc(17,17,76,28),'steel',[146,-26,-232]);put('starter-solenoid',zc(6,6,18,10),'copper',[146,-26,-186]);
+  put('starter-motor',tz([[0,-66],[14,-66],[16,-60],[30,-58],[34,-54],[34,-48],[33,-46],[33,40],[36,42],[36,52],[33,54],[22,78],[0,78]]),'black',[128,-74,-226],[0,PI,0]);put('starter-motor',many(zc(3.5,3.5,122,10),[[-25,-25,0],[25,25,0]]),'steel',[128,-74,-216]);put('starter-motor',extr((()=>{const s=poly(hull([...circ(0,0,38),...circ(-48,-14,12),...circ(40,34,12)]));for(const [x,y]of[[-48,-14],[40,34]])s.holes.push(new THREE.Path().absarc(x,y,6,0,PI*2,true));return s})(),11,1.5),'alu',[128,-74,-276]);
+  put('starter-solenoid',tz([[0,-40],[16,-40],[18,-36],[18,24],[20,26],[20,32],[15,38],[0,38]]),'steel',[146,-26,-232]);put('starter-solenoid',tz([[0,0],[17,0],[17,8],[14,12],[0,12]]),'black',[146,-26,-192]);for(const [x,y]of[[-8,5],[8,5]]){put('starter-solenoid',zc(3.5,3.5,20,12),'copper',[146+x,-26+y,-174]);put('starter-solenoid',zc(6,6,5,6),'brass',[146+x,-26+y,-172])}
   {const p=[];for(let i=0;i<44;i++){const a=i/44*2*PI,r=i%4<2?17:12;p.push([r*Math.cos(a),r*Math.sin(a)])}put('starter-motor',extr(poly(p),16),'brass',[128,-74,-306])}
-  put('ignition-switch',cy(26,14,36),'dark',[-330,250,-560],[PI/2-.3,0,0]);put('ignition-switch',cy(20,18,36),'red',[-330,250,-558],[PI/2-.3,0,0]);
+  put('ignition-switch',cy(26,14,36),'dark',[-330,250,-560],[PI/2-.3,0,0]);{const g=new THREE.Group();g.position.set(-330,250,-560);g.rotation.x=-.3;root.add(g);put('ignition-switch',tz([[0,-46],[15,-46],[18,-42],[18,4],[24,6],[24,12],[19,16],[0,16]]).rotateY(PI),'steel',null,null,g);put('ignition-switch',new THREE.BoxGeometry(2.4,9,34),'brass',[0,0,-30],null,g);put('ignition-switch',box(9,34,30,4),'red',[0,0,-60],null,g);put('ignition-switch',new THREE.TorusGeometry(11,1.6,8,28).rotateX(.5),'steel',[0,-14,-76],null,g)}
   flow('electric',curve([[BX-50,214,BZ+92],[BX-50,226,BZ+30],[BX-80,190,BZ-90],[BX-90,130,190],[BX-60,100,160]]),'amp',{speed:260,gap:42,r:11,skin:11});
   flow('electric',st,'amp',{speed:260,gap:42,r:11,skin:11});flow('electric',chg,'amp',{speed:260,gap:42,r:10,skin:11});
   flow('electric',curve([[104,0,96],[200,-20,130],[310,40,190],[BX-90,180,BZ-120],[BX-50,212,BZ-98]]),'ampback',{speed:260,gap:42,r:11,skin:11});

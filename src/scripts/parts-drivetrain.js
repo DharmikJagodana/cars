@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {frontEngine,CRANK,DIFF} from './front-engine.js';
 const RATIO=[[30,86],[43,73],[53,63],[62,54],[69,47]];
-export default function({kit,model}){const {put,box,cyl,tube,gear,group,both,ring,flow,V,PI,H}=kit;
+import {extend} from './stand-kit.js';
+export default function({kit,model}){const {put,box,cyl,tube,gear,group,both,ring,flow,cast,around,V,PI,H}=extend(kit);
   // the crankshaft and input shaft share one line; the output shaft and the differential lie below and behind it. All turn around x.
   const [Y1,Z1]=CRANK,[Y3,Z3]=DIFF,Y2=437,Z2=1600,XD=30,MB='manual-gearbox';
   const engine=frontEngine(kit,{gearbox:false,plain:true,id:'engine-block'});
@@ -30,14 +31,11 @@ export default function({kit,model}){const {put,box,cyl,tube,gear,group,both,rin
     for(let i=0;i<3;i++)put('cv-joint',ring(26+i*4,5,'x',28),'rubber',[e-s*(88-i*18),0,0],null,g);put('drive-shafts',box(14,26,8,2),'red',[a+l*.5,16,0],null,g);return g});
   const shell=(g,p,r,ids=[MB])=>{const m=put(ids,g,'clear',p,r);m.userData.shell=true};
   // the cast case follows the shafts inside it: a wide bell around the clutch and differential, a slimmer box around the gears, ribs, and bolted joints
-  const outline=(cs,more=0)=>{const pts=[];for(const [y,z,r]of cs)for(let i=0;i<60;i++){const a=i/60*2*PI;pts.push([z+(r+more)*Math.cos(a),y+(r+more)*Math.sin(a)])}pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
-    const half=l=>{const h=[];for(const p of l){while(h.length>1){const [a,b]=h.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;h.pop()}h.push(p)}h.pop();return h};return half(pts).concat(half(pts.slice().reverse()))};
-  const cast=(cs,x0,x1,more=0,hole=0)=>{const sh=new THREE.Shape(outline(cs,more).map(p=>new THREE.Vector2(-p[0],p[1])));if(hole)sh.holes.push(new THREE.Path(outline(cs,more-hole).map(p=>new THREE.Vector2(-p[0],p[1]))));return new THREE.ExtrudeGeometry(sh,{depth:x1-x0,bevelEnabled:false,curveSegments:1}).rotateY(H).translate(x0,0,0)};
   const wide=[[Y1,Z1,172],[Y3,Z3,122]],slim=[[Y1,Z1,88],[Y2,Z2,106]],oil=[MB,'gear-oil'];
   shell(cast(wide,-46,104,0,5));shell(cast(slim,104,366,0,5),null,null,oil);shell(cast(slim,366,372),null,null,oil);
-  {const s=new THREE.Shape(outline(wide).map(p=>new THREE.Vector2(-p[0],p[1])));s.holes.push(new THREE.Path(outline(slim).map(p=>new THREE.Vector2(-p[0],p[1]))));shell(new THREE.ExtrudeGeometry(s,{depth:5,bevelEnabled:false}).rotateY(H).translate(99,0,0))}
+  shell(cast(wide,99,104,0,0,slim));
   for(const x of [-46,96])shell(cast(wide,x,x+9,12,14));shell(cast(slim,350,358,10,12),null,null,oil);for(const x of [150,200,250,300])shell(cast(slim,x,x+5,8,8),null,null,oil);
-  const bolts=(cs,x,more,n)=>{const o=outline(cs,more),d=[0];o.forEach((p,i)=>d.push(d[i]+Math.hypot(p[0]-o[(i+1)%o.length][0],p[1]-o[(i+1)%o.length][1])));for(let k=0;k<n;k++){const at=k/n*d.at(-1);let i=d.findIndex(v=>v>at)-1;const f=(at-d[i])/(d[i+1]-d[i]),a=o[i],b=o[(i+1)%o.length];put(MB,cyl(5.5,16,'x',6),'steel',[x,a[1]+(b[1]-a[1])*f,a[0]+(b[0]-a[0])*f])}};
+  const bolts=(cs,x,more,n)=>{for(const [y,z]of around(cs,more,n))put(MB,cyl(5.5,16,'x',6),'steel',[x,y,z])};
   bolts(wide,-36,6,12);bolts(wide,106,6,12);bolts(slim,360,5,9);
   flow(['gearboxes','clutch-and-gears'],[[-40,Y1,Z1],[60,Y1,Z1],[138,Y1,Z1],[150,Y2+40,Z2+30],[130,Y2,Z2],[82,Y2,Z2],[82,Y3+40,Z3+30],[110,Y3,Z3],[300,Y3,Z3],[690,Y3,Z3]],'amp',{speed:220,gap:100,r:11});
   kit.anchors['gear-lever']=V(LX,690,LZ-14);

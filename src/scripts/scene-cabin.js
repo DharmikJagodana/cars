@@ -48,12 +48,16 @@ export async function buildScene({scene}){
   const bags=[],fabric=new THREE.MeshStandardMaterial({color:0xeeeae0,roughness:.88,metalness:0,side:THREE.DoubleSide});
   const bag=(id,at,geo,rot)=>{const g=group(at);if(rot)g.rotation.set(...rot);const m=put(id,geo,fabric,null,null,g);m.geometry.computeVertexNormals();bags.push(g);return m};
   // a cushion: flat sides pull in where the fabric is sewn
+  // the side airbag is a flat cushion in two chambers, chest and hip, sewn together round the edge
+  const sideBag=(s,seam)=>{const cy=30,cz=175,A=262,B=172,edge=a=>{const c=Math.cos(a),q=Math.sin(a);return[Math.sign(q)*Math.abs(q)**.78*A,Math.sign(c)*Math.abs(c)**.78*B*(1-.13*Math.exp(-(((Math.sign(q)*Math.abs(q)**.78+.18)/.2)**2)))]};
+    if(seam){const P=[];for(let i=0;i<72;i++){const [y,z]=edge(i/72*Math.PI*2);P.push(new THREE.Vector3(s*52,cy+y*1.012,cz+z*1.012))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P,true),144,5,8,true)}
+    const g=new THREE.SphereGeometry(1,72,48),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=Math.min(1,Math.hypot(y,z)),a=Math.atan2(y,z),[ey,ez]=edge(a),yy=ey*r/A,w=Math.sqrt(Math.max(0,1-r**2.6))*(1-.62*Math.exp(-(((yy+.18)/.13)**2)))*(1+.05*Math.sin(a*15)*r*r);P.setXYZ(i,s*52+Math.sign(x)*62*w,cy+ey*r,cz+ez*r)}return g};
   const pillow=(a,b,c,{p=2.4,dimple=0,off=[0,0,0],bend=0}={})=>{const g=new THREE.SphereGeometry(1,64,44),P=g.attributes.position,sg=(v,e)=>Math.sign(v)*Math.abs(v)**e,e=2/p;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const r=Math.hypot(x,y);x=sg(x,e);y=sg(y,e);z*=1-dimple*Math.exp(-r*r*7);const w=1+.025*Math.sin(Math.atan2(y,x)*18)*r*r*(1-Math.abs(z));P.setXYZ(i,x*a*w+off[0],y*b*w+off[1],z*c+off[2]+bend*x*x)}return g};
   const WH=[DX,914,318],TILT=-.42;                                                     // steering wheel centre and its tilt
   bag('driver-airbag',WH,pillow(325,325,165,{p:2.1,dimple:.35,off:[0,0,-175]}),[TILT*-1,0,0]);
   bag('passenger-airbag',[PX,985,500],pillow(245,275,275,{p:2.9,dimple:.1,off:[0,-10,-290]}),[.05,0,0]);
   bag('knee-airbag',[DX,640,480],pillow(270,115,85,{p:3,off:[0,10,-90]}),[-.35,0,0]);
-  both(s=>{bag('side-airbag',[s*585,650,-190],pillow(46,215,165,{p:2.5,off:[s*48,40,165]}),[.18,0,0]);
+  both(s=>{bag('side-airbag',[s*585,650,-190],sideBag(s),[.18,0,0]);bag('side-airbag',[s*585,650,-190],sideBag(s,true),[.18,0,0]);
     // the curtain: a row of upright cells along the side windows, from the front pillar to the back seat
     const g=new THREE.BufferGeometry(),P=[],I=[],N=150,R=24;for(let i=0;i<=N;i++)for(let j=0;j<=R*2;j++){const u=i/N,side=j<=R?1:-1,v=(j<=R?j:R*2-j)/R,z=300-1390*u,top=1262-55*Math.max(0,(z-20)/280)**1.4-65*Math.max(0,(-z-650)/440)**1.5,drop=300-90*Math.max(0,(z-80)/220),end=Math.min(1,Math.min(u,1-u)*14)**.5,edge=Math.sin(PI*Math.min(1,Math.max(0,v)))**.45,cell=.34+.66*Math.abs(Math.sin(u*PI*9))**.6,y=top-drop*v,x=s*(528+88*v+side*40*edge*cell*end);P.push(x,y-1262,z)}
     for(let i=0;i<N;i++)for(let j=0;j<R*2;j++){const a=i*(R*2+1)+j,b=a+R*2+1;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const m=bag('curtain-airbag',[0,1262,0],g);m.parent.userData.drop=true;m.parent.userData.x=s*560});

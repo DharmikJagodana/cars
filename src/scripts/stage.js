@@ -26,7 +26,7 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   const S=await build({scene,ren,onProgress});const size3=S.size;                    // size3: roughly how big the scene is, in mm
   const cam=new THREE.PerspectiveCamera(S.fov||30,1,size3*.02,size3*14);
   const key=new THREE.DirectionalLight(0xfff6ea,2.2);key.position.set(-.45,1.15,.62).multiplyScalar(size3);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
-  Object.assign(key.shadow.camera,{left:-size3,right:size3,top:size3,bottom:-size3,near:size3*.1,far:size3*4});key.shadow.bias=-.0008;key.shadow.normalBias=size3*.002;scene.add(key);
+  Object.assign(key.shadow.camera,{left:-size3,right:size3,top:size3,bottom:-size3,near:size3*.1,far:size3*4});key.shadow.bias=-.0008;key.shadow.normalBias=size3*.002;key.shadow.radius=5;scene.add(key);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(size3*10,size3*10),new THREE.ShadowMaterial({opacity:.24}));floor.rotation.x=-Math.PI/2;floor.position.y=S.floor;floor.receiveShadow=true;scene.add(floor);
 
   const canvas=ren.domElement;canvas.tabIndex=0;canvas.setAttribute('role','application');canvas.setAttribute('aria-roledescription','3D model');canvas.setAttribute('aria-label',label);host.prepend(canvas);
@@ -57,7 +57,7 @@ export async function makeStage({host,tags,strip,bar,state,go,nameOf,build,calm,
   const pick=()=>state.part&&drawn.has(state.part)?state.part:null,has=(m,id)=>m.userData.ids.includes(id);
   function paint(){const p=pick();S.enter?.(state,p);learn();
     for(const m of meshes){const look=S.look(m,state,p);m.visible=look!=='hide';m.userData.look=look;const mat=m.userData.mat;
-      m.material=look==='near'?near:look==='cover'?cover:look==='far'?far:p&&has(m,p)&&!S.plainPick?.(state)?tint(lit,mat,.16):hover&&has(m,hover)?tint(hov,mat,.35):mat;
+      m.material=look==='near'?near:look==='cover'?cover:look==='far'?far:p&&has(m,p)&&!S.plainPick?.(state)?tint(lit,mat,.08):hover&&has(m,hover)?tint(hov,mat,.35):mat;
       m.renderOrder=look==='solid'||look==='room'?(mat.transparent?3:0):2;m.castShadow=look==='solid'&&!mat.transparent}
     for(const d of dots)d.m.visible=S.flowOn(d,state,p);ren.shadowMap.needsUpdate=true;dirty=true}
 

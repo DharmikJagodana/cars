@@ -10,6 +10,7 @@ const FILES=[
   [()=>import('./stand-engine-parts.js'),/^(cycle|crank|valves|air|fuel|spark|exhaust|cooling|oil|electric|control)$/],
   [()=>import('./stand-engines.js'),/^engine-types$/],
   [()=>import('./stand-lights.js'),/^(headlights|signals)$/],
+  [()=>import('./stand-unique.js'),/^unique-cars$/],
   [()=>import('./stand-cars.js'),/^(car-types|roofs|panels-and-glass|doors:types)$/]];
 export async function withStands(S,scene,ids,{topic,section,solo=false}){
 

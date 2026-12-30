@@ -13,12 +13,12 @@ const ld=[{'@type':'Article','@id':url+'#article',headline:section.title,descrip
 ---
 <Base title={section.title} desc={section.desc} topic={topic.id} image={og} imageAlt={`${section.name}: ${section.title}`} crumbs={crumbs} ld={ld}>
 <main class="page">
-  {<Stage topic={topic} section={section} alt={`${section.title}. The parts described on this page, shown ${section.drawings?'as 3D models':`in a see-through ${topic.id==='engine'?'engine':'car'}`}.`}/>}
+  {<Stage topic={topic} section={section} alt={`${section.title}. The parts described on this page, shown ${section.alone?'as 3D models':`in a see-through ${topic.id==='engine'?'engine':'car'}`}.`}/>}
   <article id="text" tabindex="-1">
     <Crumbs url={topic.url} name={topic.name}/>
     <h1>{h1}</h1>
     <p class="lead">{short}</p>
-    <h2 id="parts" class="ask">{kinds?'Pick a type to see it':'Pick a part to see it'}</h2>
+    <h2 id="parts" class="ask">{section.id==='unique-cars'?'Pick a car to see its idea':kinds?'Pick a type to see it':'Pick a part to see it'}</h2>
     {section.drawings&&figureKey[section.id]&&<p class="key">{figureKey[section.id]}</p>}
     <div class="parts">{first.map(p=><Part p={p} section={section}/>)}</div>
     {more.length>0&&<details class="rest"><summary>Show {more.length} more {kinds?'types':'parts'}</summary><div class="parts">{more.map(p=><Part p={p} section={section}/>)}</div></details>}

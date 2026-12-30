@@ -1,6 +1,7 @@
 // Whole cars that show one idea each: the 18 body styles, the 10 roofs, and the doors and lids that this site's own car does not have.
 import * as THREE from 'three';
 import {loadGlb} from './glb.js';
+import {finish} from './finish.js';
 const {lerp,smoothstep}=THREE.MathUtils,V=(x,y,z)=>new THREE.Vector3(x,y,z),OPEN={label:'Open',min:0,max:100,value:0,text:v=>v+'%',auto:true};
 const go=(t,v,st)=>{if(!st.play)return v/100;const c=t%7,k=c<.8?0:c<3?smoothstep(c,.8,3):c<4.8?1:c<6.6?1-smoothstep(c,4.8,6.6):0;st.onAuto?.(Math.round(k*100));return k};
 
@@ -8,8 +9,7 @@ const go=(t,v,st)=>{if(!st.play)return v/100;const c=t%7,k=c<.8?0:c<3?smoothstep
 export async function car(kit,name){const src=await loadGlb(name),pieces={},all=[];src.traverse(o=>{if(!o.isMesh)return;const [,p]=(o.material.name||'').split('@'),g=o.geometry.clone();
     // packed numbers are turned into plain ones so pieces can be cut
     const q=g.attributes.position,a=new Float32Array(q.count*3),n=g.attributes.normal,b=new Float32Array(q.count*3);for(let i=0;i<q.count;i++){a.set([q.getX(i),q.getY(i),q.getZ(i)],i*3);b.set([n.getX(i),n.getY(i),n.getZ(i)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('normal',new THREE.BufferAttribute(b,3));g.applyMatrix4(o.matrixWorld);
-    if(o.material.transparent){o.material.opacity=Math.max(.38,o.material.opacity);o.material.depthWrite=false}
-    const m=kit.put('x',g,o.material,null,null,p?pieces[p]??=kit.group():undefined);all.push(m)});
+    const m=kit.put('x',g,finish(o.material),null,null,p?pieces[p]??=kit.group():undefined);all.push(m)});
   // the height of the car's skin above a spot
   const ray=new THREE.Raycaster(),down=V(0,-1,0);const top=(x,z)=>{ray.set(V(x,4000,z),down);return ray.intersectObjects(all.filter(m=>m.visible),false)[0]?.point.y??0};
   // a sheet that follows the skin, a little above it

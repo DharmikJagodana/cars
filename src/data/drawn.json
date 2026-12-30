@@ -83,6 +83,14 @@
   "firewall",
   "subframe"
  ],
+ "body-unique-cars": [
+  "fan-car",
+  "gas-suspension",
+  "tank-turn",
+  "floating-car",
+  "variable-compression",
+  "turbine-car"
+ ],
  "doors": [
   "conventional",
   "falcon",
