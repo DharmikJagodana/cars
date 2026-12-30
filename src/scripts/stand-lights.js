@@ -14,38 +14,38 @@ const beam=(k,p,l,w,h,color,a,rot)=>{const g=new THREE.ConeGeometry(1,l,40,1,tru
 
 // the car on a piece of dark road; lamps come back sorted by what they do
 async function night(k,o={}){const [z0,z1]=o.road||[-3400,6400],c=await car(k,'crossover'),mats={},dim=m=>mats[m.uuid]??=(()=>{const q=m.clone();if(!q.transparent)q.color.multiplyScalar(.8);return q})();
-  const lamps={};for(const m of c.all){const n=m.material.name;if(/brakelights_red|front_lamps|back_blinkers|rearlights_white/.test(n))lamps[n.replace(/@.*/,'')]=m;else m.material=dim(m.material)}
+  const lamps={};for(const m of c.all){const n=m.material.name;if(/^(led|lamp_)/.test(n))lamps[n]=m;else m.material=dim(m.material)}
   const road=k.put('x',k.box(4200,60,z1-z0,20),k.mat(0x2b2d31,0,.95),[0,-32,(z0+z1)/2]);road.userData.noFrame=true;
   for(const x of[-1900,1900])k.put('x',k.box(70,4,z1-z0-200,1),k.mat(0xb9bbb8,0,.9),[x,1,(z0+z1)/2]).userData.noFrame=true;
-  // front lamps: the big ones above, the low strip in the bumper
+  // front lamps: the main ones low in the corners, a thin strip for the daytime light above them
   const cutOut=(m,planes)=>{const q=k.group();c.cut(planes,q,x=>x===m);return q.children[0]||null};
-  const L={front:lamps.front_lamps,red:lamps.brakelights_red,amber:lamps.back_blinkers,white:lamps.rearlights_white};
-  L.frontLow=cutOut(L.front,[[0,-1,0,-760]]);L.high=cutOut(L.red,[[0,1,0,1300]]);L.low=cutOut(L.red,[[0,-1,0,-760]]);
+  const L={drl:lamps.led,red:lamps.lamp_red,amber:lamps.lamp_amber,white:lamps.lamp_white};
+  L.front=cutOut(L.drl,[[0,-1,0,-790]]);L.high=cutOut(L.red,[[0,1,0,1300]]);L.low=cutOut(L.red,[[0,-1,0,-760]]);
   L.amberL=cutOut(L.amber,[[1,0,0,0]]);
   const flat=(col,x)=>k.mat(col,.1,.25,x);const off={front:flat(0xc9ced2),red:flat(0x5a0d10),amber:flat(0x8a4a14),white:flat(0xc9ced2)};
-  for(const [n,q]of[['front','front'],['frontLow','front'],['red','red'],['high','red'],['low','red'],['amber','amber'],['amberL','amber'],['white','white']])if(L[n])L[n].material=off[q];
+  for(const [n,q]of[['front','front'],['drl','front'],['red','red'],['high','red'],['low','red'],['amber','amber'],['amberL','amber'],['white','white']])if(L[n])L[n].material=off[q];
   const on=(m,col)=>{if(m)m.material=k.glow(col)};
   return{c,L,off,on,g:k.group()}}
 const FRONT=[[-1050,0,-2300],[1050,1650,2400]],AHEAD=[[-1500,0,-2300],[1500,1650,5600]],REAR=[[-1050,150,-2400],[1050,1600,-700]],WHITE=0xfff3d0,RED=0xff2a1c,AMBER=0xffa11c;
-const LX=690,LY=850,LZ=1900;
+const LX=744,LY=638,LZ=2022;
 const ahead=(len,spread,o)=>async k=>{const n=await night(k,{road:[-2700,6400]});n.on(n.L.front,0xffffff);for(const s of[-1,1])shine([s*LX,LY,LZ+40],WHITE,900,n.g);const P=[-1,1].map(s=>pool(k,s*LX*.7,LZ+250,len,spread,WHITE,o)),B=[-1,1].map(s=>beam(k,[s*LX,LY,LZ],len*(o.b||.8),spread*.55,o.h,WHITE,.16,[o.tilt||0,0,0]));return{P,B,n}};
 const signal=(f,o={})=>async k=>{const n=await night(k,{road:o.road||[-4300,2700]});const r=f(k,n)||{};return{angle:[152,14],box:REAR,...r}};
 const X={
   'low-beam':async k=>{await ahead(3000,1150,{cut:1,h:300,tilt:.16,b:.85})(k);return{angle:[58,24],box:AHEAD,notes:{'Bright close by':[0,20,3300],'Dark further away':[0,20,5900]}}},
   'high-beam':async k=>{await ahead(4400,1500,{h:420,tilt:.04,b:.98})(k);return{angle:[58,24],box:AHEAD,notes:{'Reaches far down the road':[0,20,5600]}}},
-  drl:async k=>{const n=await night(k,{road:[-2700,3000]});n.on(n.L.frontLow,0xffffff);for(const s of[-1,1])shine([s*775,580,2060],0xffffff,520,n.g);return{angle:[30,10],box:[[-1050,100,700],[1050,1500,2300]],notes:{'Small white lights, on by day':[759,596,1932]}}},
+  drl:async k=>{const n=await night(k,{road:[-2700,3000]});n.on(n.L.drl,0xffffff);for(const s of[-1,1])shine([s*740,882,1960],0xffffff,420,n.g);return{angle:[30,10],box:[[-1050,100,700],[1050,1500,2300]],notes:{'Small white lights, on by day':[720,885,1920]}}},
   'matrix-led':async k=>{const n=await night(k,{road:[-2700,7600]});n.on(n.L.front,0xffffff);for(const s of[-1,1])shine([s*LX,LY,LZ+40],WHITE,800,n.g);const o=k.group([0,0,5900]),a=[],N=9;await car(new Proxy(k,{get:(t,p)=>p==='put'?(i,g,m,q,r,par)=>t.put(i,g,m,q,r,par||o):p==='group'?(q,par)=>t.group(q,par||o):t[p]}),'hatchback');
     for(let i=0;i<N;i++){const t=(i-(N-1)/2)*.115,m=pool(k,0,2000,5000,300,WHITE,{a:.95}),g=k.group([0,0,2000]);g.rotation.y=t;m.position.set(0,14+i*.4,2500);g.add(m);a.push([m,t])}
     return{angle:[36,38],box:[[-1700,0,-2000],[1700,1500,7400]],notes:{'Dark gap around the other car':()=>V(o.position.x,1550,5600)},pose(t){const x=Math.sin(t*.6)*1050;o.position.x=x;const q=Math.atan2(x,3300);for(const [m,b]of a)m.visible=Math.abs(b-q)>.2}}},
-  'tail-lights':signal((k,n)=>{n.on(n.L.red,0xb3140e);for(const s of[-1,1])shine([s*700,1080,-2130],RED,460,n.g,.35)}),
-  'brake-lights':signal((k,n)=>{const S=[-1,1].map(s=>shine([s*690,1080,-2140],RED,900,n.g,.95)),hi=shine([0,1490,-1800],RED,420,n.g,.9),A=k.glow(0xff3a28),B=k.glow(0x8e110c);return{notes:{'Brighter when you brake':[690,1150,-2130]},pose(t){const on=t%2.6>.9;n.L.red.material=on?A:B;if(n.L.high)n.L.high.material=on?A:n.off.red;S.forEach(s=>s.visible=on);hi.visible=on}}}),
-  'third-brake-light':signal((k,n)=>{n.on(n.L.high,0xff3a28);shine([0,1490,-1800],RED,460,n.g,.95);return{notes:{'High up, so more drivers see it':[0,1500,-1760]}}}),
-  indicators:signal((k,n)=>{const A=k.glow(AMBER),s=[shine([725,1052,-2080],AMBER,560,n.g),shine([975,1140,640],AMBER,340,n.g)];return{angle:[138,14],box:[[-1050,100,-2400],[1050,1650,1600]],pose(t){const on=t%.9<.5;n.L.amberL.material=on?A:n.off.amber;s.forEach(q=>q.visible=on)}}}),
-  hazards:signal((k,n)=>{const A=k.glow(AMBER),s=[-1,1].flatMap(q=>[shine([q*725,1052,-2080],AMBER,560,n.g),shine([q*975,1140,640],AMBER,340,n.g)]);return{angle:[158,22],box:[[-1050,100,-2400],[1050,1650,1600]],pose(t){const on=t%.9<.5;for(const m of[n.L.amber,n.L.amberL])m.material=on?A:n.off.amber;s.forEach(q=>q.visible=on)}}}),
-  'reversing-lights':signal((k,n)=>{n.on(n.L.white,0xffffff);for(const s of[-1,1]){shine([s*610,1066,-2140],0xffffff,620,n.g);pool(k,s*480,-2350,1700,800,0xfff8e6,{back:true,a:.75})}return{box:[[-1050,0,-3600],[1050,1600,-700]],notes:{'White at the back means reversing':[610,1080,-2110]}}}),
-  'fog-lights':signal((k,n)=>{for(const s of[-1,1]){k.put('x',k.cyl(52,20,'z'),k.glow(0xffffff),[s*790,500,2130],[0,s*.5,0]);shine([s*790,500,2170],WHITE,520,n.g);pool(k,s*640,2300,1500,1300,0xfff0c4)}return{angle:[34,18],box:[[-1300,0,400],[1300,1600,3700]],notes:{'Low and wide, under the fog':[790,560,2170]}}},{road:[-2700,4300]}),
-  'plate-light':signal((k,n)=>{const P=k.put('x',k.box(490,112,8,4),k.mat(0xf6f3dc,0,.6,{emissive:0xfff2c0,emissiveIntensity:.45}),[0,752,-2238],[.08,0,0]);for(const s of[-1,1]){k.put('x',k.box(50,14,24,4),k.glow(0xffffff),[s*120,905,-2222]);shine([s*120,895,-2240],0xfff2d0,190,n.g,.9)}return{angle:[160,8],box:[[-520,600,-2300],[520,1100,-1900]],notes:{'Two small lamps over the plate':[120,925,-2222]}}}),
-  reflectors:signal((k,n)=>{n.on(n.L.low,0xff3324);for(const s of[-1,1])shine([s*740,640,-2170],RED,300,n.g,.6);const b=beam(k,[0,700,-4100],1950,800,240,WHITE,.2);return{box:[[-1050,100,-3000],[1050,1500,-1200]],angle:[142,14],notes:{'No bulb: they bounce back other lights':[740,690,-2180]}}})
+  'tail-lights':signal((k,n)=>{n.on(n.L.red,0xb3140e);for(const s of[-1,1])shine([s*800,966,-2060],RED,460,n.g,.35)}),
+  'brake-lights':signal((k,n)=>{const S=[-1,1].map(s=>shine([s*800,966,-2070],RED,900,n.g,.95)),hi=shine([0,1530,-1765],RED,420,n.g,.9),A=k.glow(0xff3a28),B=k.glow(0x8e110c);return{notes:{'Brighter when you brake':[800,1010,-2020]},pose(t){const on=t%2.6>.9;n.L.red.material=on?A:B;if(n.L.high)n.L.high.material=on?A:n.off.red;S.forEach(s=>s.visible=on);hi.visible=on}}}),
+  'third-brake-light':signal((k,n)=>{n.on(n.L.high,0xff3a28);shine([0,1530,-1765],RED,460,n.g,.95);return{notes:{'High up, so more drivers see it':[0,1540,-1750]}}}),
+  indicators:signal((k,n)=>{const A=k.glow(AMBER),s=[shine([690,934,-2125],AMBER,560,n.g),shine([1070,1172,700],AMBER,340,n.g)];return{angle:[138,14],box:[[-1050,100,-2400],[1050,1650,1600]],pose(t){const on=t%.9<.5;n.L.amberL.material=on?A:n.off.amber;s.forEach(q=>q.visible=on)}}}),
+  hazards:signal((k,n)=>{const A=k.glow(AMBER),s=[-1,1].flatMap(q=>[shine([q*690,934,-2125],AMBER,560,n.g),shine([q*1070,1172,700],AMBER,340,n.g)]);return{angle:[158,22],box:[[-1050,100,-2400],[1050,1650,1600]],pose(t){const on=t%.9<.5;for(const m of[n.L.amber,n.L.amberL])m.material=on?A:n.off.amber;s.forEach(q=>q.visible=on)}}}),
+  'reversing-lights':signal((k,n)=>{n.on(n.L.white,0xffffff);for(const s of[-1,1]){shine([s*600,931,-2150],0xffffff,620,n.g);pool(k,s*480,-2350,1700,800,0xfff8e6,{back:true,a:.75})}return{box:[[-1050,0,-3600],[1050,1600,-700]],notes:{'White at the back means reversing':[600,950,-2130]}}}),
+  'fog-lights':signal((k,n)=>{for(const s of[-1,1]){k.put('x',k.cyl(40,20,'z'),k.glow(0xffffff),[s*655,440,2104],[0,s*.3,0]);shine([s*655,440,2150],WHITE,520,n.g);pool(k,s*640,2300,1500,1300,0xfff0c4)}return{angle:[34,18],box:[[-1300,0,400],[1300,1600,3700]],notes:{'Low and wide, under the fog':[655,480,2120]}}},{road:[-2700,4300]}),
+  'plate-light':signal((k,n)=>{const P=k.put('x',k.box(490,112,8,4),k.mat(0xf6f3dc,0,.6,{emissive:0xfff2c0,emissiveIntensity:.45}),[0,829,-2190],[-.05,0,0]);for(const s of[-1,1]){k.put('x',k.box(50,14,24,4),k.glow(0xffffff),[s*120,898,-2186]);shine([s*120,892,-2205],0xfff2d0,190,n.g,.9)}return{angle:[160,8],box:[[-520,600,-2300],[520,1100,-1900]],notes:{'Two small lamps over the plate':[120,905,-2192]}}}),
+  reflectors:signal((k,n)=>{n.on(n.L.low,0xff3324);for(const s of[-1,1])shine([s*729,488,-2115],RED,300,n.g,.6);const b=beam(k,[0,700,-4100],1950,800,240,WHITE,.2);return{box:[[-1050,100,-3000],[1050,1500,-1200]],angle:[142,14],notes:{'No bulb: they bounce back other lights':[729,506,-2100]}}})
 };
 // ---------- one headlamp, opened ----------
 function lamp(k,o={}){const {put,box,cyl,lathe,group,glow}=k,edge=(w,h,r)=>k.round(w,h,r),shell=edge(400,180,56);shell.holes.push(new THREE.Path(edge(386,166,50).getPoints(10)));

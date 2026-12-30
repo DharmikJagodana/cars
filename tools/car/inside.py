@@ -160,7 +160,7 @@ hd=[]
 for z in(330,-560):
     h_=mk(lambda p:rb((p[0]-(700 if z>0 else 706),p[1]-880,p[2]-z),(7,11,62),6),(690,864,z-70),(716,896,z+70),4);hd.append(h_)
 hd=join(*hd);
-rest=clip(SK,1146-Y(SK));rest=clip(rest,np.minimum(side(rest,G1),side(rest,G2))-10,-1)
+rest=clip(SK,1176-Y(SK));rest=clip(rest,np.minimum(side(rest,G1),side(rest,G2))-10,-1)
 ws=np.where((Z(rest)>300)&(rest.n[:,1]>.35)&(rest.n[:,2]>.3),sdf(WI,X(rest),Y(rest)),900.);rest=clip(rest,ws-6,-1)
 rg=np.where((Z(rest)<Zr(X(rest),Y(rest))+34),sdf(RG,X(rest),Y(rest)),900.);rest=clip(rest,rg-6,-1)
 hl=clip(rest,1540-Y(rest));pl=clip(rest,1540-Y(rest),-1);hl,pl=inset(hl,44),inset(pl,40)

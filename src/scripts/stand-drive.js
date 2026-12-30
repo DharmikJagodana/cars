@@ -72,7 +72,7 @@ const SH={
 };
 
 // ---------- see-through cars: which wheels are driven, and by what ----------
-const CARS={saloon:{f:1498,r:-1346,t:750,R:314,w:200},supercar:{f:1245,r:-1434,t:780,R:335,w:250},small:{glb:'city-car',f:938,r:-922,t:655,R:272,w:180}};
+const CARS={saloon:{f:1498,r:-1346,t:750,R:314,w:200},supercar:{f:1245,r:-1434,t:780,R:335,w:250},small:{glb:'city-car',f:1080,r:-1080,t:676,R:282,w:170}};
 async function layout(k,o){const {put,box,cyl,group,tube,flow}=k,c=CARS[o.car||'saloon'],src=await loadGlb(c.glb||o.car||'saloon');src.traverse(m=>{if(!m.isMesh||/tier|TIRE|tire|RIMSPORT/.test(m.material.name))return;const g=m.geometry.clone(),q=m.geometry.attributes.position,n=m.geometry.attributes.normal,P=new Float32Array(q.count*3),N=new Float32Array(q.count*3);for(let i=0;i<q.count;i++){P.set([q.getX(i),q.getY(i),q.getZ(i)],i*3);N.set([n.getX(i),n.getY(i),n.getZ(i)],i*3)}const f=new THREE.BufferGeometry();f.setAttribute('position',new THREE.BufferAttribute(P,3));f.setAttribute('normal',new THREE.BufferAttribute(N,3));f.setIndex(g.index);f.applyMatrix4(m.matrixWorld);k.see(put('x',f,'white'),'far')});
   const W=[],y=c.R,spin=[],drive=(z,on)=>{for(const s of[-1,1]){const g=group([s*c.t,y,z]);k.wheel(c.R,c.w,g,{side:s,mat:on?'red':'rim',n:5});W.push(g)}};drive(c.f,/f/.test(o.drive));drive(c.r,/r/.test(o.drive));
   const shaft=(z,x=0)=>{for(const s of[-1,1]){const l=c.t-70,a=group([s*(l/2+40),y,z]);put('x',cyl(17,l,'x'),'red',null,null,a);W.push(a);for(const e of[-1,1])put('x',cyl(44,60,'x',28),'rubber',[e*(l/2-60),0,0],null,a)}};const dif=z=>{put('x',k.ball(118),'cast',[0,y,z]);put('x',cyl(70,120,'z'),'cast',[0,y,z+(z<0?110:-110)])};

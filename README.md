@@ -51,4 +51,4 @@ npm run lighthouse
 
 ## Credits
 
-The cars, the cabin, the seats and some wheels come from models under CC BY 4.0, listed with their makers in `src/data/credits.mjs`, on the About page and in `public/licenses.txt`. Other licences are in `public/licenses.txt`. This project is not connected with any car maker.
+All the cars, their cabins and most parts are drawn for this site (see `tools/car`). Two parts, the child seat and the wire wheel, are models under CC BY 4.0, listed with their makers in `src/data/credits.mjs`, on the About page and in `public/licenses.txt`. Other licences are in `public/licenses.txt`. This project is not connected with any car maker.

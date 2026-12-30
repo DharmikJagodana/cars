@@ -1,58 +1,12 @@
 Third-party work used on this site
 
 3D models, all CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Changes to all of them: made smaller, recoloured, number plates and most badges removed, some cut apart, stretched or reshaped.
+Changes to both: made smaller and recoloured.
 
 Child seat: "Car seat" by House Doctor
 https://sketchfab.com/3d-models/car-seat-68102c6925164655ba68c21bc0f2b40a
-Bucket seat: "Recaro Seat" by Anton Suetnoi
-https://sketchfab.com/3d-models/recaro-seat-8383d7c2ca804b4186c2b7a499ff990f
-Saloon: "Kiri '10 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6
-Hatchback: "Ace '11 - Low Poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd
-Liftback and shooting brake: "Libeccio V6 '91 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/libeccio-v6-91-low-poly-model-2e14302c06b546b0821af441da718b68
-Estate: "Fairheaven SW '84 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787
-Coupé: "Sports Coupe Lite" by AbdulRahim
-https://sketchfab.com/3d-models/sports-coupe-lite-f1969fe6e7404defad8d0adefc10b195
-Convertible: "2015 Audi TT Convertible" by razor24
-https://sketchfab.com/3d-models/2015-audi-tt-convertible-80cc29628e1b407d8e14d5ae0710f6fe
-Roadster: "AC Cobra 289 Mk.2 roadster 1963" by freeReef
-https://sketchfab.com/3d-models/ac-cobra-289-mk2-roadster-1963-f1aaf6d037414a179fb544a853c89b39
-Crossover: "2015 Hyundai Tucson" by razor24
-https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589
-SUV: "Urban '10 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d
-Off-roader: "Eugene MK6 '65 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/eugene-mk6-65-low-poly-model-22732575b0644cc9b65cf21857288189
-Pickup: "Conquer '89 Pickup - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f
-MPV: "Citroen PICASSO 3D model" by ziedarchi
-https://sketchfab.com/3d-models/citroen-picasso-3d-model-2fbf653e4e6c438b95a290928137cf9d
-Van: "Shvan '92 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f
-City car: "Compact '07 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686
-Microcar: "VEHICLE - ISETTA" by Thcyrax
-https://sketchfab.com/3d-models/vehicle-isetta-21ef0cd01df9462392f927b5aaf86197
-Limousine: "Riverside '88 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/riverside-88-low-poly-model-8509a7f82665442592627940b7a1cfab
-Supercar: "Saba V12 '95 - Low poly model" by Daniel Zhabotinsky
-https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957
-Pop-up roof: "VW Bus 1971" by Batuhan13
-https://sketchfab.com/3d-models/vw-bus-1971-4e19f98e9e804a309ddd81e8b235ab88
-Canvas roof: "CITROEN DIANA" by 3DDomino
-https://sketchfab.com/3d-models/citroen-diana-d55aefff494d43a6813dd26a53e854c3
-Steel wheel: "Jaguar Steel Wheel" by Fishboe
-https://sketchfab.com/3d-models/jaguar-steel-wheel-85e7fcfb061144928c630f050c3f2ca9
 Wire wheel: "Wire Wheel (metallic)" by tbob
 https://sketchfab.com/3d-models/wire-wheel-metallic-ee938014a3094e199f2f866a77395c44
-Aero wheel: "Rotiform Aerodisc WIP." by Ivan_T
-https://sketchfab.com/3d-models/rotiform-aerodisc-wip-3d988f20f4aa4c9788ef08c9727d116c
-Multi-piece wheel: "BBS LM" by Lexyc16
-https://sketchfab.com/3d-models/bbs-lm-93fbcf56ebab4be99f00b8b1246b6010
 
 === three ===
 The MIT License

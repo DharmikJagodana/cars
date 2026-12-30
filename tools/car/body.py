@@ -96,6 +96,7 @@ def rim(m,depth,skip=None):
 def inset(m,d): return M(m.v-m.n*d,m.n,m.t)
 def join(*L):
     L=[m for m in L if m is not None and len(m.t)];o=0;v=[];n=[];t=[]
+    if not L: return M(np.zeros((0,3)),np.zeros((0,3)),np.zeros((0,3),int))
     for m in L: v.append(m.v);n.append(m.n);t.append(m.t+o);o+=len(m.v)
     return M(np.concatenate(v),np.concatenate(n),np.concatenate(t))
 def mirror(m): return M(m.v*[-1,1,1],m.n*[-1,1,1],m.t[:,::-1])

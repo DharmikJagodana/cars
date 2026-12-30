@@ -80,7 +80,7 @@ give('under__under',grid(np.linspace(0,560,8),np.linspace(-1960,2120,30),lambda 
 # frames round the doors: the pillars and the sill you see when a door is open
 full=clip(base,-(Y(base)-300))
 for P,k in((D1,1),(D2,1)):
-    f=side(full,P);r=clip(clip(full,f-7),-(f+46));give('frame__black',inset(r,24),rim(inset(r,24),26))
+    r=clip(full,side(full,P)-7);r=clip(r,-(side(r,P)+46));give('frame__black',inset(r,24),rim(inset(r,24),26))
 # inner skin of the roof
 rf=clip(base,-(Y(base)-1560));give('frame__black',inset(clip(rf,Z(rf)-300),28))
 SIDE=('doorF','doorR')
