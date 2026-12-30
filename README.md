@@ -35,7 +35,7 @@ Before launch, check Cloudflare's AI bot settings for the domain. If they block 
 | Colours, type and layout | `src/styles/site.css` |
 | 3D models of each topic | `src/scripts/parts-*.js`, `scene-cabin.js`, `engine.js`, `systems.js` |
 | 3D models that stand on their own | `src/scripts/stand-*.js`, chosen in `stands.js` |
-| Models and pictures | `public/models/v3/`, `public/img/v3/`, `public/og/v3/`; the folder name is `files` in `src/site.config.mjs` |
+| Models and pictures | `public/models/v4/`, `public/img/v4/`, `public/og/v4/`; the folder name is `files` in `src/site.config.mjs`. A `.glbz` model is an ordinary `.glb` with meshopt compression, then gzipped |
 
 When you change text, update the `updated` date in `src/site.config.mjs`. It feeds the pages, the sitemap and the structured data. After changing a 3D model, run `npm run build && npm run images && npm run build` to redraw the still pictures.
 

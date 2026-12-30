@@ -40,7 +40,7 @@ sections:[
  ['bumper-beam','Bumper beam','A strong bar hidden behind the plastic bumper.','It spreads a hit over both crash rails. Small crash boxes behind it can be replaced after a slow bump.',['crash-rails','bumpers']],
  ['crash-rails','Front crash rails','Fold up in a controlled way to absorb a front crash.','Slowing down over a longer distance means less force on the people inside.',['bumper-beam','a-pillar','subframe']],
  ['a-pillar','Windscreen pillars','Hold up the front of the roof.','They are also called A-pillars. Strong pillars are thick, which is why they can hide a cyclist from view at a junction.',['windscreen','roof-rails','door-hinges']],
- ['b-pillar','Centre pillars','Stand between the doors and resist a side crash.','They carry the front seat belts and are some of the strongest steel in the car. This coupé has them just behind the doors.',['sills','impact-beam','belt-webbing']],
+ ['b-pillar','Centre pillars','Stand between the doors and resist a side crash.','They carry the front seat belts and are some of the strongest steel in the car.',['sills','impact-beam','belt-webbing']],
  ['c-pillar','Rear pillars','Join the roof to the back of the body.','Their shape does most to give a car its character from the side.',['roof-rails']],
  ['sills','Sills','Box beams along the bottom of the doors.','They tie front and rear together. Rust here is serious, because the car loses strength.',['b-pillar','floor-pan']],
  ['roof-rails','Roof rails','Run along the edges of the roof.','They keep the roof up in a rollover and give the curtain airbags a place to hide.',['a-pillar','b-pillar','curtain-airbag']],

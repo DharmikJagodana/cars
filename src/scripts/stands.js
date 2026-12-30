@@ -5,6 +5,7 @@ import {makeKit} from './kit.js';
 import {extend} from './stand-kit.js';
 const FILES=[
   [()=>import('./stand-chassis.js'),/^(suspension:types|steering|brakes|abs-and-stability|tyres|wheels|structure|headlights|seats-and-belts|battery|motor)$/],
+  [()=>import('./stand-plugs.js'),/^charging$/],
   [()=>import('./stand-drive.js'),/^(gearboxes|clutch-and-gears|driven-wheels|differential|hybrids)$/],
   [()=>import('./stand-engine-parts.js'),/^(cycle|crank|valves|air|fuel|spark|exhaust|cooling|oil|electric|control)$/],
   [()=>import('./stand-engines.js'),/^engine-types$/],

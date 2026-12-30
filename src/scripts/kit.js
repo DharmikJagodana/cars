@@ -26,7 +26,15 @@ export function makeKit(root){
     const o=put(ids,new THREE.BufferGeometry(),mat,null,null,parent);let L=0;o.userData.stretch=(a,b)=>{d.subVectors(b,a);const l=d.length();o.position.copy(a).addScaledVector(d,.5);o.quaternion.copy(q.setFromUnitVectors(UP,d.normalize()));if(Math.abs(l-L)<1.5)return;L=l;o.geometry.dispose();o.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(p.x,p.y*l,p.z))),turns*16,wire,8)};return o};
   const gear=(r,w,teeth,axis='z',tooth=5)=>{const s=new THREE.Shape();for(let i=0;i<teeth*4;i++){const a=i/(teeth*4)*2*PI,k=i%4<2?r+tooth/2:r-tooth/2;s[i?'lineTo':'moveTo'](k*Math.cos(a),k*Math.sin(a))}const h=new THREE.Path();h.absarc(0,0,Math.max(4,r*.28),0,PI*2,true);s.holes.push(h);
     const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false,curveSegments:24}).translate(0,0,-w/2);if(axis==='x')g.rotateY(H);return g};
+  // a solid bar with rounded corners whose size changes along the way: every station is [x,y,z,width,height].
+  // The height points as close to ref as it can. Used for arms, pillars, rails and handles.
+  const loft=(st,{ref=[0,1,0],n=44,e=5}={})=>{const c=curve(st.map(p=>p.slice(0,3))),R=V(...ref),M=28,p=[],ix=[],T=V(0,0,0),A=V(0,0,0),B=V(0,0,0),q=V(0,0,0),k=st.length-1,r=v=>Math.sign(v)*Math.abs(v)**(2/e);
+    for(let i=0;i<=n;i++){const t=i/n;c.getPoint(t,q);c.getTangent(t,T);A.crossVectors(T,R).normalize();B.crossVectors(A,T).normalize();const j=Math.min(k-1,Math.floor(t*k)),u=t*k-j,f=u*u*(3-2*u),w=(st[j][3]*(1-f)+st[j+1][3]*f)/2,h=(st[j][4]*(1-f)+st[j+1][4]*f)/2;
+      for(let m=0;m<M;m++){const a=(m+.5)/M*2*PI,x=w*r(Math.cos(a)),y=h*r(Math.sin(a));p.push(q.x+A.x*x+B.x*y,q.y+A.y*x+B.y*y,q.z+A.z*x+B.z*y)}
+      if(i)for(let m=0;m<M;m++){const a=(i-1)*M+m,b=(i-1)*M+(m+1)%M;ix.push(a,b,a+M,b,b+M,a+M)}}
+    for(const i of[0,n]){const o=p.length/3;for(let m=0;m<M;m++)p.push(...p.slice((i*M+m)*3,(i*M+m)*3+3));for(let m=1;m<M-1;m++)i?ix.push(o,o+m,o+m+1):ix.push(o,o+m+1,o+m)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g};
   const group=(p,parent=root)=>{const g=new THREE.Group();if(p)g.position.set(...p);parent.add(g);groups.push(g);return g};
   const flow=(sys,c,color,o={})=>flows.push({sys:[].concat(sys),c:Array.isArray(c)?curve(c):c,color,gap:130,speed:420,r:15,...o});
   const both=fn=>{for(const s of[1,-1])fn(s)};
-  return{root,mats,meshes,flows,anchors,put,box,cyl,ring,curve,tube,bar,aim,spring,gear,group,flow,both,merge:mergeGeometries,THREE,V,PI,H}}
+  return{root,mats,meshes,flows,anchors,put,box,cyl,ring,curve,tube,bar,aim,loft,spring,gear,group,flow,both,merge:mergeGeometries,THREE,V,PI,H}}

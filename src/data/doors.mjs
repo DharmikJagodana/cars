@@ -60,9 +60,9 @@ sections:[
  ['lock-actuator','Central locking motor','A small motor that locks or unlocks the latch.','A silent door that will not lock while the others do usually needs a new one.',['door-latch','keyless-entry']],
  ['keyless-entry','Keyless entry','Unlocks the car when the key is near.','The car sends a weak radio call and the key answers with a code. Thieves can extend that signal, so some keys go to sleep when they stop moving.',['lock-actuator','outer-handle']],
  ['child-lock','Child lock','Stops a rear door from opening from the inside.','It is a small switch on the edge of the rear door. The outside handle still works.',['inner-handle','window-switch']],
- ['manual-release','Manual release','Opens an electric door without power.','Practise with it before you need it, and show the people who often ride with you.',['inner-handle','door-latch']],
+ ['manual-release','Manual release','Opens an electric door without power.','Practise with it before you need it. From January 2027, China requires new car models to have mechanical releases inside and outside.',['inner-handle','door-latch']],
  ],
  faq:[['How do I open an electric car door if the battery is dead?','Use the manual release, which works without power. Its place differs between cars and even between front and rear seats, so look it up in the owner’s manual now.'],
   ['What is a child lock?','A switch on the edge of a rear door that disables the inside handle. The door still opens from outside.']],
- sources:['edoors','doors']},
+ sources:['edoors','handles','doors']},
 ]};

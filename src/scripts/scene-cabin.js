@@ -10,7 +10,7 @@ const IDS={'belt-anchor':['belt-webbing'],'belt-loop':['belt-webbing'],'climate-
 const canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 
 export async function buildScene({scene}){
-  const root=new THREE.Group();scene.add(root);const kit=extend(makeKit(root)),{put,box,cyl,ring,tube,bar,group,both,flow,mats,V,PI,H}=kit;
+  const root=new THREE.Group();scene.add(root);const kit=extend(makeKit(root)),{put,box,cyl,ring,tube,bar,loft,lathe,pipe,cut,round,group,both,flow,mats,V,PI,H}=kit;
   const [cabin,child]=await Promise.all([loadGlb('cabin'),loadGlb('child-seat')]);
   const M={};for(const k in LOOK){const [c,m,r]=LOOK[k];M[k]=new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,side:THREE.DoubleSide})}
   // the cabin is a cutaway: no roof, and the doors on the side of the viewer are taken off
@@ -85,16 +85,28 @@ export async function buildScene({scene}){
   // ---------- heating and air conditioning: the unit hides behind the dashboard, the rest sits under the bonnet ----------
   const A=['heating-and-air-con'],oy=130;
   const cover=(id,g,p)=>kit.see(put(id,g,'clear',p),'solid');
-  put('ac-compressor',cyl(62,170,'x'),'alu',[430,430,1240]);put('ac-compressor',cyl(66,26,'x'),'dark',[530,430,1240]);for(let i=0;i<6;i++){const a=i/6*2*PI;put('ac-compressor',cyl(7,176,'x',12),'steel',[430,430+50*Math.cos(a),1240+50*Math.sin(a)])}
+  {const at=[430,430,1240],g=group(at);put('ac-compressor',lathe([[0,-88],[44,-88],[60,-80],[62,-40],[58,-36],[62,-32],[62,30],[58,34],[62,38],[62,70],[50,78],[36,80],[36,92]],'x',56),'alu',null,null,g);for(let i=0;i<6;i++){const a=i/6*2*PI;put('ac-compressor',cyl(7,186,'x',12),'steel',[-8,54*Math.cos(a),54*Math.sin(a)],null,g);put('ac-compressor',cyl(11,8,'x',6),'iron',[-94,54*Math.cos(a),54*Math.sin(a)],null,g)}
+   put('ac-compressor',lathe([[40,86],[66,86],[66,90],...Array.from({length:6},(_,i)=>[[60,93+i*5],[66,95.5+i*5]]).flat(),[66,124],[40,124]],'x',64),'dark',null,null,g);put('ac-compressor',lathe([[0,130],[52,130],[52,124],[30,124]],'x',48),'steel',null,null,g);for(let i=0;i<3;i++){const a=i/3*2*PI;put('ac-compressor',cyl(7,5,'x',12),'iron',[132,36*Math.cos(a),36*Math.sin(a)],null,g)}
+   put('ac-compressor',box(70,34,74,8),'alu',[0,66,0],null,g);for(const q of[-1,1])for(const x of[-60,40]){put('ac-compressor',pipe(8,18,34,'x'),'alu',[x,-58,q*40],null,g);put('ac-compressor',box(30,30,22,5),'alu',[x,-44,q*38],null,g)}put('ac-compressor',box(34,26,30,5),'black',[60,72,-20],null,g)}
   {const f=[];for(let i=0;i<70;i++)f.push(new THREE.BoxGeometry(2,330,16).translate(-414+i*12,0,0));put('condenser',kit.merge(f),'iron',[0,480,1740]).userData.fins=1;for(let i=0;i<10;i++)put('condenser',box(850,9,20,3),'alu',[0,332+i*33,1740]);both(s=>put('condenser',cyl(16,350),'alu',[s*428,480,1740]))}
-  const hot=tube('ac-compressor',[[430,495,1240],[470,560,1340],[500,600,1520],[480,620,1680],[428,620,1740]],13,'red'),liq=tube('condenser',[[-428,340,1740],[-480,340,1640],[-500,420,1300],[-330,600,1020],[-230,700,800]],9,'orange');
-  put('expansion-valve',box(50,60,50,8),'brass',[-222,700,775]);
+  const hot=tube('ac-compressor',[[430,505,1258],[470,560,1340],[500,600,1520],[480,620,1680],[428,620,1740]],13,'red'),liq=tube('condenser',[[-428,340,1740],[-480,340,1640],[-500,420,1300],[-330,600,1020],[-206,696,820]],9,'orange');
+  put('condenser',cyl(26,300),'alu',[462,480,1735]);for(const y of[360,600])put('condenser',box(40,18,22,4),'alu',[442,y,1737]);
+  // a square valve with the two pipes on each side and the round head that feels the temperature
+  put('expansion-valve',box(44,78,58,5),'alu',[-206,716,780]);put('expansion-valve',lathe([[0,56],[20,56],[31,50],[31,44],[20,38],[12,36],[12,30]],'y',40),'brass',[-206,716,780]);for(const y of[-20,18]){put('expansion-valve',cyl(y<0?9:14,36,'x',24),'copper',[-172,716+y,780]);put('expansion-valve',lathe([[y<0?14:19,0],[y<0?14:19,8],[y<0?9:14,14]],'z',28),'steel',[-206,716+y,808])}put('expansion-valve',cyl(5,66,'z',6),'steel',[-222,716,784]);
+
   {const f=[];for(let i=0;i<30;i++)f.push(new THREE.BoxGeometry(2.4,220,64).translate(-107+i*7.4,0,0));put('evaporator',kit.merge(f),'blue',[-70,700,740]).userData.fins=1;for(const y of[812,588])put('evaporator',box(236,16,74,5),'alu',[-70,y,740]);tube('evaporator',[[-40,580,760],[-30,440,790],[-20,230,810]],8,'rubber')
    const h=[];for(let i=0;i<22;i++)h.push(new THREE.BoxGeometry(2.4,170,40).translate(-78+i*7.4,0,0));put('heater-core',kit.merge(h),'red',[-70,690,640]).userData.fins=1;for(const y of[780,600])put('heater-core',box(176,14,48,4),'alu',[-70,y,640]);both(s=>tube('heater-core',[[-70+s*60,600,650],[-70+s*66,560,760],[s*70-20,560,940],[s*110,520,1120]],13,s>0?'red':'blue'))}
-  const suc=tube(['refrigerant','evaporator'],[[-160,800,780],[0,840,900],[260,700,1060],[400,540,1180],[400,495,1240]],14,'blue');for(const m of[hot,liq])m.userData.ids=[...m.userData.ids,'refrigerant'];
+  const suc=tube(['refrigerant','evaporator'],[[-206,734,820],[-120,800,900],[0,820,960],[260,700,1060],[400,540,1180],[430,505,1222]],14,'blue');for(const m of[hot,liq])m.userData.ids=[...m.userData.ids,'refrigerant'];
   const fan=group([210,700,735]);put('cabin-blower',cyl(86,16,'x'),'dark',[44,0,0],null,fan);for(let i=0;i<26;i++){const a=i/26*2*PI;put('cabin-blower',box(84,6,18,2),'white',[0,78*Math.cos(a),78*Math.sin(a)],[a,0,0],fan)}put('cabin-blower',ring(82,5,'x'),'white',[-42,700-700,0],null,fan);put('cabin-blower',cyl(34,60,'x'),'copper',[280,700,735]);cover('cabin-blower',new THREE.TorusGeometry(100,26,14,60,5.2).rotateY(H),[210,700,735]);
-  put('cabin-filter',box(230,24,210,4),'white',[210,870,735]);for(let i=0;i<15;i++)put('cabin-filter',box(4,30,200,1),'yellow',[108+i*14.6,872,735]);
-  put('cabin-heat-pump',box(230,170,190,16),'green',[-330,520,1300]);put('cabin-heat-pump',cyl(42,70),'brass',[-330,630,1300]);
+  for(const q of[-1,1]){put('cabin-filter',box(230,36,7,2),'black',[210,872,735+q*102]);put('cabin-filter',box(7,36,204,2),'black',[210+q*112,872,735])}{const z=[];for(let i=0;i<=30;i++)z.push([-104+i*6.93,i%2?17:-17]);put('cabin-filter',cut([...z,...z.slice().reverse().map(([x,y])=>[x,y-3])],196),'white',[210,872,735])}
+  // heat pump: an electric compressor, a tank, and a block of valves that sends the refrigerant round either way
+  {const g=group([-330,500,1300]),h='cabin-heat-pump';put(h,lathe([[0,-120],[46,-120],[58,-110],[58,-60],[62,-56],[62,40],[58,44],[58,92],[44,104],[0,104]],'x',52),'alu',[0,-20,0],null,g);put(h,box(110,40,90,8),'black',[-50,50,0],null,g);put(h,box(34,30,40,5),'orange',[-122,50,0],null,g);for(let i=0;i<5;i++)put(h,box(4,8,84,1),'alu',[-90+i*20,73,0],null,g);
+   put(h,lathe([[0,-120],[30,-120],[42,-108],[42,80],[30,96],[12,98],[12,104],[0,104]],'y',44),'dark',[140,20,-20],null,g);put(h,box(130,66,64,8),'green',[40,130,0],null,g);for(const x of[-46,0,46]){put(h,cyl(17,44,'y',28),'black',[40+x*.9,180,0],null,g);put(h,box(18,16,24,3),'black',[40+x*.9,196,18],null,g)}
+   tube(h,[[60,34,10],[70,70,30],[60,100,30]],10,'red',g);tube(h,[[140,120,-20],[138,150,-14],[104,134,0]],11,'blue',g);tube(h,[[0,110,30],[-10,80,64],[30,20,72],[90,0,40]],9,'copper',g)}
+  // the plastic case around it all, and the flaps inside that mix hot and cold air
+  cover('climate-panel',cut(round(300,300,46),250,[],8),[-70,700,700]);cover('climate-panel',box(150,190,170,30),[100,700,735]);
+  for(const [y,z,r]of[[792,600,.7],[606,596,-.6],[812,672,.15]]){put('climate-panel',box(210,5,84,2),'orange',[-70,y,z],[r,0,0]);put('climate-panel',cyl(5,262,'x',12),'steel',[-70,y,z]);put('climate-panel',box(34,44,52,6),'black',[-236,y,z])}
+
   const vents=[-585,-120,120,585];for(const x of vents)tube('climate-panel',[[-70,700,600],[x*.45,800,575],[x*.9,835,500],[x,840,450]],22,'clear');
   flow(A,hot.userData.curve,'hot',{speed:300,gap:110,r:19});flow(A,liq.userData.curve,'hot',{speed:220,gap:90,r:14});flow(A,suc.userData.curve,'cold',{speed:300,gap:110,r:20});
   for(const x of vents)flow(A,[[210,930,735],[210,760,735],[60,700,735],[-70,700,735],[-70,700,600],[x*.45,800,575],[x*.9,835,480],[x*.95,850,250],[x*.9,880,0]],'cooldown',{speed:360,gap:130,r:12});

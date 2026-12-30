@@ -49,5 +49,5 @@ const types={id:'engine-types',name:'Types of engines',title:'Types of car engin
 export default {id:'engine',nav:'Engine',name:'Engine',title:'How a car engine works',
 desc:'Turn a running 3D engine, follow the fuel, air, oil and electricity through it, and read what each of 132 engine parts does.',
 intro:'An engine burns small amounts of fuel inside closed cylinders. Each burn pushes a piston, and the pistons turn a shaft that drives the wheels. Everything else here feeds, cools, oils, times or controls that.',
-note:'The model is a simplified V12 based on the Ferrari 250. Most cars have three to eight cylinders, but the parts do the same jobs. Distances to the fuel tank and mufflers are shortened.',
+note:'The model is a simplified V12 based on the Ferrari 250, with modern injection, coils and two camshafts per bank. Most cars have three to eight cylinders, but the parts do the same jobs. Distances to the fuel tank and mufflers are shortened.',
 sections:[types,...systems.map(s=>({id:s.id,name:s.name,text:s.text,key:s.key,steps:s.steps,parts:s.parts.map(p=>conv(p,s)),also:extra[s.id]||[],...more[s.id]}))]};
